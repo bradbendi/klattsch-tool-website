@@ -1,0 +1,3074 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d0d14">
+<title>KlattSch Studio · Singer + Text to Phonemes</title>
+<style>
+
+:root{color-scheme:dark;--p:#171724;--l:#2c2c42;--m:#9a9ab4;--a:#a78bfa}
+body{margin:auto;background:#0d0d14;color:#eee;font:14px/1.45 system-ui,sans-serif;padding:16px;max-width:1100px}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:14px;margin:0 0 8px;color:var(--a)}
+section{background:var(--p);border:1px solid var(--l);border-radius:12px;padding:14px;margin:12px 0}
+label{font-size:12px;color:var(--m);display:inline-block;margin:0 10px 6px 0}
+input,textarea,button{background:#0d0d17;color:#eee;border:1px solid #3a3a55;border-radius:7px;padding:6px 8px;font:inherit}
+input[type=number]{width:70px}input[type=text]{width:110px}input[type=checkbox]{vertical-align:middle}
+textarea{width:100%;box-sizing:border-box;font:13px ui-monospace,monospace}
+button{cursor:pointer;background:#27273d}button.p{background:#6d28d9;border-color:#8b5cf6}
+canvas{width:100%;height:380px;display:block;border-radius:8px;background:#0a0a11;touch-action:none}
+.s{color:var(--m);font-size:12px}a{color:var(--a)}
+
+
+/* Combined app shell and workspace switcher */
+:root {
+  --accent: var(--a);
+  --accent-2: var(--a);
+  --line: #2c2c42;
+  --muted: #9a9ab4;
+  --text: #eee;
+  --good: #7ee0aa;
+  --warn: #ffc978;
+  --bad: #ff8e9b;
+  --radius: 12px;
+}
+* { box-sizing: border-box; }
+.tool-switcher {
+  display:flex; flex-wrap:wrap; gap:8px; margin:0 0 16px;
+  padding:5px; border:1px solid #2c2c42; border-radius:10px;
+  background:#171724;
+}
+.tool-tab {
+  border:1px solid transparent; border-radius:7px; padding:8px 14px;
+  color:#9a9ab4; background:transparent; font:600 13px/1.2 system-ui,sans-serif;
+}
+.tool-tab[aria-selected="true"] {
+  color:#fff; background:#27273d; border-color:#51456f;
+  box-shadow:inset 0 0 0 1px rgba(167,139,250,.08);
+}
+.tool-pane[hidden] { display:none !important; }
+body { max-width:1100px; padding:16px; }
+
+/* Text → Phonemes workspace, restyled to match KlattSch Singer */
+#textTool { min-width:0; }
+#textTool .shell { width:100%; max-width:none; margin:0; padding:0 0 10px; }
+#textTool .topline { display:flex; align-items:center; justify-content:space-between; gap:14px; margin:0 0 14px; }
+#textTool .brand { display:flex; align-items:center; gap:12px; min-width:0; }
+#textTool .brand-mark {
+  display:grid; place-items:center; width:43px; height:43px; flex:0 0 auto;
+  border:1px solid #51456f; border-radius:10px; background:#27273d;
+  color:#c4b5fd; font-size:20px; font-weight:800; box-shadow:none;
+}
+#textTool .eyebrow { color:#a78bfa; font-size:10px; letter-spacing:.16em; text-transform:uppercase; font-weight:800; }
+#textTool h1 { margin:3px 0 0; font-size:clamp(20px,3vw,27px); letter-spacing:-.025em; line-height:1.15; }
+#textTool .version { border:1px solid #3a3a55; border-radius:99px; padding:7px 11px; color:#9a9ab4; background:#171724; font-size:11px; white-space:nowrap; }
+#textTool .intro { max-width:780px; margin:0 0 15px; color:#9a9ab4; font-size:13px; line-height:1.6; }
+#textTool .intro strong { color:#ddd6fe; font-weight:650; }
+#textTool .statusbar {
+  display:flex; align-items:center; gap:9px; min-height:39px; margin-bottom:12px;
+  padding:9px 13px; border:1px solid #2c2c42; border-radius:9px;
+  background:#171724; color:#9a9ab4; font-size:12px;
+}
+#textTool .dot { width:7px; height:7px; flex:0 0 auto; border-radius:50%; background:#ffc978; box-shadow:0 0 0 4px rgba(255,201,120,.09); }
+#textTool .dot.ready { background:#7ee0aa; box-shadow:0 0 0 4px rgba(126,224,170,.09); }
+#textTool .dot.error { background:#ff8e9b; box-shadow:0 0 0 4px rgba(255,142,155,.09); }
+#textTool .workspace { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; align-items:stretch; }
+#textTool .panel {
+  min-width:0; border:1px solid #2c2c42; border-radius:12px;
+  background:#171724; box-shadow:none; overflow:hidden;
+}
+#textTool .panel-head {
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:14px 14px 11px; border-bottom:1px solid #2c2c42;
+}
+#textTool .panel-title { color:#eee; font-size:13px; font-weight:750; letter-spacing:.02em; }
+#textTool .panel-kicker { color:#9a9ab4; font-size:10px; letter-spacing:.12em; text-transform:uppercase; }
+#textTool .panel-body { padding:14px; }
+#textTool .field-label { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; color:#ddd; font-size:12px; font-weight:650; }
+#textTool .field-label small { color:#9a9ab4; font-size:10px; font-weight:500; }
+#textTool textarea {
+  display:block; width:100%; min-width:0; resize:vertical; color:#eee; background:#0d0d17;
+  border:1px solid #3a3a55; border-radius:7px; outline:none; padding:10px 11px;
+  line-height:1.6; font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;
+  tab-size:2; transition:border-color .16s,box-shadow .16s;
+}
+#textTool textarea:focus, #textTool select:focus {
+  border-color:#8b5cf6; box-shadow:0 0 0 2px rgba(139,92,246,.15);
+}
+#textTool #sourceText, #textTool #outputText { min-height:190px; }
+#textTool #outputText { color:#d8f8f0; letter-spacing:.02em; }
+#textTool .controls { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; margin:12px 0; align-items:end; }
+#textTool select {
+  width:100%; min-width:0; color:#eee; background:#0d0d17;
+  border:1px solid #3a3a55; border-radius:7px; outline:none;
+  padding:8px 9px; font:12px system-ui,sans-serif;
+}
+#textTool .btn {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:34px;
+  padding:8px 11px; border:1px solid #3a3a55; border-radius:7px; color:#eee;
+  background:#27273d; font:600 12px system-ui,sans-serif;
+  transition:filter .15s,border-color .15s;
+}
+#textTool .btn:hover { filter:brightness(1.13); border-color:#68618f; }
+#textTool .btn:active { transform:translateY(1px); }
+#textTool .btn.primary { color:#fff; border-color:#8b5cf6; background:#6d28d9; box-shadow:none; }
+#textTool .btn.ghost { background:transparent; }
+#textTool .btn.small { min-height:29px; padding:5px 9px; font-size:11px; }
+#textTool .samples { display:flex; flex-wrap:wrap; gap:7px; margin-top:10px; }
+#textTool .sample { border:1px solid #3a3a55; border-radius:99px; padding:6px 9px; color:#9a9ab4; background:#202035; font-size:10px; }
+#textTool .sample:hover { color:#fff; border-color:#8b5cf6; }
+#textTool .options { display:flex; flex-wrap:wrap; gap:9px 15px; margin-top:13px; }
+#textTool .check { display:inline-flex; align-items:center; gap:7px; color:#9a9ab4; font-size:11px; cursor:pointer; user-select:none; }
+#textTool .check input { accent-color:#a78bfa; width:14px; height:14px; margin:0; }
+#textTool .output-tools { display:flex; align-items:center; gap:7px; }
+#textTool .stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:12px; }
+#textTool .stat { padding:9px 10px; border:1px solid #2c2c42; border-radius:8px; background:#0d0d17; }
+#textTool .stat strong { display:block; color:#eee; font-size:17px; line-height:1.2; letter-spacing:-.03em; }
+#textTool .stat span { display:block; margin-top:3px; color:#9a9ab4; font-size:9px; letter-spacing:.1em; text-transform:uppercase; }
+#textTool .feedback { min-height:32px; margin-top:12px; padding:9px 10px; border-radius:7px; background:#202035; color:#9a9ab4; font-size:11px; line-height:1.5; }
+#textTool .feedback.warn { color:#ffd69a; background:rgba(255,201,120,.07); }
+#textTool .feedback.good { color:#a7f2c9; background:rgba(126,224,170,.07); }
+#textTool .feedback.error { color:#ffadb5; background:rgba(255,142,155,.07); }
+#textTool details { margin-top:12px; border:1px solid #2c2c42; border-radius:8px; background:#11111b; }
+#textTool summary { padding:10px 11px; color:#ddd; font-size:11px; font-weight:700; cursor:pointer; list-style:none; }
+#textTool summary::-webkit-details-marker { display:none; }
+#textTool summary::after { content:"+"; float:right; color:#a78bfa; font-size:15px; line-height:10px; }
+#textTool details[open] summary::after { content:"−"; }
+#textTool .details-inner { padding:0 11px 12px; }
+#textTool #customText { min-height:100px; font-size:11px; }
+#textTool .hint { margin:8px 0 0; color:#9a9ab4; font-size:10px; line-height:1.55; }
+#textTool .phoneme-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(93px,1fr)); gap:6px; }
+#textTool .phone-chip { display:flex; align-items:center; justify-content:space-between; gap:6px; min-width:0; padding:6px 8px; border:1px solid #2c2c42; border-radius:7px; background:#202035; }
+#textTool .phone-chip b { color:#c4b5fd; font-size:10px; }
+#textTool .phone-chip span { overflow:hidden; color:#9a9ab4; font-size:9px; text-overflow:ellipsis; white-space:nowrap; }
+#textTool .footer { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 20px; margin-top:14px; color:#777; font-size:10px; line-height:1.5; }
+#textTool .footer a { color:#c4b5fd; text-decoration:none; }
+#textTool .footer a:hover { text-decoration:underline; }
+@media (max-width:760px) {
+  body { padding:12px; }
+  #textTool .workspace { grid-template-columns:1fr; }
+  #textTool .topline { align-items:flex-start; }
+  #textTool .version { margin-top:4px; }
+  #textTool #sourceText, #textTool #outputText { min-height:155px; }
+}
+@media (max-width:420px) {
+  .tool-tab { flex:1 1 auto; padding:8px 10px; }
+  #textTool .panel-head { padding-left:11px; padding-right:11px; }
+  #textTool .panel-body { padding:11px; }
+  #textTool .controls { grid-template-columns:1fr; }
+  #textTool .controls .btn { width:100%; }
+  #textTool .output-tools { gap:5px; }
+  #textTool .btn.small { padding:5px 7px; }
+  #textTool .stats { gap:5px; }
+  #textTool .stat { padding:8px 7px; }
+}
+
+</style>
+</head>
+<body>
+<nav class="tool-switcher" aria-label="Choose a KlattSch tool">
+  <button class="tool-tab" type="button" data-tool-tab="singerTool" aria-selected="true">♫ Singer / Project Converter</button>
+  <button class="tool-tab" type="button" data-tool-tab="textTool" aria-selected="false">/ə/ Text → Phonemes</button>
+</nav>
+<div id="singerTool" class="tool-pane">
+
+<h1>KlattSch Singer <small class="s">UST · USTX · SVP converter with built-in singing synth</small></h1>
+<p class="s">Turn an UTAU <b>.ust</b>, OpenUtau <b>.ustx</b>, Synthesizer V <b>.svp</b> project or a plain <b>MIDI</b> file into KlattSch text for <a href="https://klatts.ch/play/" target="_blank">klatts.ch/play</a>. Notes, lyrics, rests, tempo changes, vibrato and pitch slides are read straight from the project, so timing is exact. Runs in your browser; open this file directly.</p>
+<section><h2>1 · Project</h2>
+<input type="file" id="f" accept=".ust,.ustx,.svp,.mid,.midi,.txt"> <span id="st" class="s">Choose a .ust or .ustx file.</span><br>
+<label>Lyrics language<select id="lg"><option value="en">English (kana is always read as Japanese)</option><option value="ja">Japanese romaji (ka, shi, tsu…)</option></select></label>
+<label>Japanese bank<select id="bk"><option>ja-hecko-2026</option><option>ja-mokhtari-2000</option></select></label>
+<label>BPM<input type="number" id="bp" step="0.1" min="1" style="width:80px" placeholder="from file"></label><label>Snap to grid<select id="gr"><option value="0">off (exact)</option><option value="4">1/4</option><option value="8">1/8</option><option value="12">1/8 triplet</option><option value="16">1/16</option><option value="24">1/16 triplet</option><option value="32">1/32</option></select></label><label>Edit track<select id="trk"></select></label><label><input type="checkbox" id="av" checked> auto-remove non-vocal tracks</label><div id="tl" class="s"></div>
+<label>Reference audio (optional)<input type="file" id="ra" accept="audio/*"></label>
+<label style="display:block;margin-top:6px">Custom pronunciations — one per line, e.g. <code>hello=HH AH L OW</code> (reloads the project)<textarea id="ov" rows="2"></textarea></label><audio id="au" controls style="width:100%"></audio>
+<div id="inf" class="s"></div><div id="cm" class="s">Loading pronunciation dictionary…</div></section>
+<section id="mw" style="display:none"><h2>MIDI · pick an instrument and write the lyrics</h2>
+<label>Instrument / track<select id="mi" style="max-width:520px"></select></label>
+<label>Overlapping notes<select id="mm"><option value="hi">keep the highest (melody)</option><option value="lo">keep the lowest (bass)</option></select></label>
+<label><input type="checkbox" id="mf"> repeat lyrics when they run out</label>
+<textarea id="ml" rows="4" placeholder="Type lyrics here, one syllable per note. Words are split into syllables for you (use won-der-ful to force it). _ holds the previous syllable over the next note, * is a rest, {HH AY} gives exact phonemes. Leave empty to sing &quot;la&quot; on every note."></textarea>
+<button id="ma" class="p">Apply lyrics</button> <span id="mx" class="s"></span></section>
+<section><h2>Voice</h2><label>Preset<select id="vp"></select></label>
+<label><input type="checkbox" id="fk" checked> singing-engine directives (klatts.ch ignores them)</label>
+<label>Extra directives<input type="text" id="fkv" style="width:220px" placeholder="e.g. [OQ=0.6]"></label>
+<div id="vs"></div><div class="s">The first group mirrors the klatts.ch voice panel (base pitch and rate come from the notes, so they are not needed). The rest are singing extras; volume, reverb and re-articulation only affect preview/WAV or the timing, not klatts.ch settings.</div></section>
+<section><h2>2 · Piano roll</h2><canvas id="cv"></canvas>
+<button id="un">Undo (Ctrl+Z)</button><div class="s">wheel = zoom · shift+wheel = scroll · click = select · drag note = move / change pitch, drag edges = resize · double-click note = split, empty = add note · Del delete · J merge with next · S split at playhead · Space play reference audio. Yellow line = slide.</div>
+<div style="margin-top:8px">
+<label>Phonemes<input type="text" id="iph" style="width:150px"></label><label>Note<input type="text" id="ipt" style="width:55px"></label><label>Slide to<input type="text" id="isl" style="width:55px" placeholder="none"></label><label>Vibrato (cents)<input type="number" id="ivc"></label><label>Vibrato (Hz)<input type="number" id="ivr" step="0.1"></label></div></section>
+<section><h2>3 · KlattSch text</h2>
+<label>Transpose (semitones)<input type="number" id="tr" value="0"></label><button id="oc" title="shift by whole octaves so the song sits around A3">Fit octave</button> 
+<label><input type="checkbox" id="pc" checked> read pitch curves (bends, portamento)</label><label><input type="checkbox" id="ex"> exact pitch (Hz instead of note names)</label><label><input type="checkbox" id="tm" checked> trim leading silence</label><label>Consonant length ×<input type="number" id="cf" value="1" step="0.1" min="0.2"></label><label>Per-phoneme length<input type="text" id="pf" style="width:250px" placeholder="e.g. S=0.8 T=1.4 AY=0.9"></label><label>Slow down ×<input type="number" id="sp" value="1" step="0.1" min="0.1"></label>
+<textarea id="out" rows="10" spellcheck="false"></textarea>
+<button id="pv" class="p">▶ Preview</button> <button id="wv">Download WAV</button> <button id="cp">Copy</button> <button id="sv">Save .txt</button> <span class="s">Changing BPM, grid or language reloads the project and resets piano-roll edits. Per-phoneme: consonants get longer/shorter (1.5 = 50% longer); a vowel below 1 gets a shorter sound followed by a rest. Several tracks become <code>[voice=N]</code> sections.</span></section>
+
+</div>
+<div id="textTool" class="tool-pane" hidden>
+
+  <main class="shell">
+    <header class="topline">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">/ə/</div>
+        <div>
+          <div class="eyebrow">Klattsch utility</div>
+          <h1>Text <span style="color:var(--accent)">→</span> Phonemes</h1>
+        </div>
+      </div>
+      <div class="version">LOCAL TOOL · v1.1</div>
+    </header>
+
+    <p class="intro">Turn ordinary text into Klattsch phoneme codes. English uses Klattsch’s CMU pronunciation dictionary plus extra slang, gaming, and chat vocabulary; texting shortforms can be expanded automatically. Japanese kana and romaji use its Japanese converter. The result is a regular Klattsch phoneme sequence, ready to paste into the phoneme editor.</p>
+
+    <div class="statusbar" role="status" aria-live="polite">
+      <span class="dot" id="engineDot"></span>
+      <span id="engineStatus">Loading the pronunciation engine…</span>
+    </div>
+
+    <section class="workspace" aria-label="Text to phoneme converter">
+      <article class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-kicker">01 / Source</div>
+            <div class="panel-title">Your text</div>
+          </div>
+          <button class="btn ghost small" id="clearBtn" type="button">Clear</button>
+        </div>
+        <div class="panel-body">
+          <label class="field-label" for="sourceText">Input text <small id="charCount">0 characters</small></label>
+          <textarea id="sourceText" spellcheck="false" placeholder="Type or paste something…">Hello world! How are you?</textarea>
+
+          <div class="controls">
+            <div>
+              <label class="field-label" for="modeSelect">Language / input type</label>
+              <select id="modeSelect">
+                <option value="auto">Automatic detection</option>
+                <option value="english">English (CMU dictionary)</option>
+                <option value="kana">Japanese (hiragana / katakana)</option>
+                <option value="romaji">Japanese (romaji)</option>
+              </select>
+            </div>
+            <button class="btn primary" id="convertBtn" type="button">Convert <span aria-hidden="true">↗</span></button>
+          </div>
+          <div id="jpBankRow" style="display:none;margin-top:2px">
+            <label class="field-label" for="jpBankSelect">Japanese phoneme bank</label>
+            <select id="jpBankSelect">
+              <option value="ja-hecko-2026">Japanese (.hecko, 2026)</option>
+              <option value="ja-mokhtari-2000">Japanese (Mokhtari &amp; Tanaka, 2000)</option>
+            </select>
+            <p class="hint">The matching [bank=…] directive is added to the output automatically, then reset at the end.</p>
+          </div>
+
+          <div class="field-label">Quick examples</div>
+          <div class="samples">
+            <button class="sample" data-example="Hello world!" data-mode="english" type="button">Hello world</button>
+            <button class="sample" data-example="The quick brown fox." data-mode="english" type="button">Quick brown fox</button>
+            <button class="sample" data-example="I'm ready to sing." data-mode="english" type="button">I'm ready</button>
+            <button class="sample" data-example="こんにちは" data-mode="kana" type="button">こんにちは</button>
+            <button class="sample" data-example="konnichiwa" data-mode="romaji" type="button">konnichiwa</button>
+          </div>
+
+          <div class="options">
+            <label class="check"><input id="stressToggle" type="checkbox" checked> Mark primary stress with <b>!</b></label>
+            <label class="check"><input id="lineToggle" type="checkbox" checked> New line per word</label>
+            <label class="check"><input id="pauseToggle" type="checkbox" checked> Convert punctuation to pauses</label>
+          </div>
+
+          <details>
+            <summary>Custom word pronunciations</summary>
+            <div class="details-inner">
+              <label class="field-label" for="customText">One override per line <small>Saved in this browser</small></label>
+              <textarea id="customText" spellcheck="false" placeholder="gnarly = N AA R L IY\nchatgpt = CH AE T JH IY P IY T IY"></textarea>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px">
+                <button class="btn small" id="saveCustomBtn" type="button">Save pronunciations</button>
+                <button class="btn ghost small" id="clearCustomBtn" type="button">Clear overrides</button>
+              </div>
+              <p class="hint">Use the word, an equals sign, then phoneme codes separated by spaces. Example: <b>tomato = T AH M EY T OW</b>. These overrides take priority over the built-in dictionary.</p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Texting shortforms, abbreviations &amp; slang</summary>
+            <div class="details-inner">
+              <label class="field-label" for="shortformText">Shortform = spoken expansion <small>Editable · saved in this browser</small></label>
+              <textarea id="shortformText" spellcheck="false" style="min-height:205px;font-size:11px"></textarea>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px">
+                <button class="btn small" id="saveShortformsBtn" type="button">Save shortforms</button>
+                <button class="btn ghost small" id="resetShortformsBtn" type="button">Restore defaults</button>
+              </div>
+              <p class="hint">One entry per line. For example, <b>btw = by the way</b>. Shortforms are expanded before pronunciation lookup, so “lmao” becomes the spoken words “laughing my ass off.” Add your own slang, names, or abbreviations here. Custom word pronunciations above still take priority.</p>
+            </div>
+          </details>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-kicker">02 / Result</div>
+            <div class="panel-title">Klattsch phoneme sequence</div>
+          </div>
+          <div class="output-tools">
+            <button class="btn small" id="copyBtn" type="button">Copy</button>
+            <button class="btn small" id="downloadBtn" type="button">Save .txt</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <label class="field-label" for="outputText">Output <small>Editable · paste into Klattsch</small></label>
+          <textarea id="outputText" spellcheck="false" placeholder="Your phonemes will appear here…"></textarea>
+          <div class="stats" aria-live="polite">
+            <div class="stat"><strong id="wordStat">0</strong><span>Words found</span></div>
+            <div class="stat"><strong id="phoneStat">0</strong><span>Phonemes</span></div>
+            <div class="stat"><strong id="missStat">0</strong><span>Unknown words</span></div>
+          </div>
+          <div class="feedback" id="feedback">Enter text to begin. Conversion runs locally in this page after the pronunciation modules load.</div>
+
+          <details>
+            <summary>Phoneme reference</summary>
+            <div class="details-inner">
+              <div class="phoneme-grid" id="phonemeGrid"></div>
+              <p class="hint">English uses the standard ARPABET set. I, E, A, O, U and DX are the extra Japanese-bank codes. A trailing <b>!</b> marks primary stress in Klattsch.</p>
+            </div>
+          </details>
+        </div>
+      </article>
+    </section>
+
+    <footer class="footer">
+      <span>English dictionary and Japanese conversion are provided by the Klattsch package.</span>
+      <span><a href="https://klatts.ch/play/" target="_blank" rel="noopener">Open Klattsch</a> · <a href="https://github.com/tgies/klattsch" target="_blank" rel="noopener">Klattsch source</a></span>
+    </footer>
+  </main>
+
+  
+
+</div>
+<script>
+
+const KS=(()=>{
+/* dsp.js */
+// Low-level DSP primitives used by the formant synth core.
+
+// Constant-skirt-gain bandpass biquad (RBJ Audio EQ Cookbook)
+// Coefficients are recomputed only when frequency or bandwidth changes
+class BandpassBiquad {
+  constructor() {
+    this.x1 = 0; this.x2 = 0;
+    this.y1 = 0; this.y2 = 0;
+    this.b0 = 0; this.b1 = 0; this.b2 = 0;
+    this.a1 = 0; this.a2 = 0;
+    this.lastF = -1; this.lastBW = -1;
+  }
+  setFreq(f, bw, sr) {
+    if (f === this.lastF && bw === this.lastBW) return;
+    this.lastF = f; this.lastBW = bw;
+    f = Math.max(40, Math.min(sr * 0.45, f));
+    bw = Math.max(20, bw);
+    const w0 = 2 * Math.PI * f / sr;
+    const cosw0 = Math.cos(w0);
+    const sinw0 = Math.sin(w0);
+    const Q = f / bw;
+    const alpha = sinw0 / (2 * Q);
+    const a0 = 1 + alpha;
+    this.b0 =  alpha / a0;
+    this.b1 =  0;
+    this.b2 = -alpha / a0;
+    this.a1 = -2 * cosw0 / a0;
+    this.a2 = (1 - alpha) / a0;
+  }
+  process(x) {
+    const y = this.b0 * x + this.b1 * this.x1 + this.b2 * this.x2
+            - this.a1 * this.y1 - this.a2 * this.y2;
+    this.x2 = this.x1; this.x1 = x;
+    this.y2 = this.y1; this.y1 = y;
+    return y;
+  }
+  reset() {
+    this.x1 = 0; this.x2 = 0;
+    this.y1 = 0; this.y2 = 0;
+  }
+}
+
+// Derivative of the Rosenberg glottal pulse. Phase normalized to [0, 1).
+// Peak |value| is pi / (2·Tn) ~= 9.82, so we divide by 10 to keep amplitude
+// near unity.
+//
+// `effort` (0..1) controls the pulse shape: 0 is lax/breathy (longer Tp,
+// gentler closure), 1 is tense (shorter Tp, sharper closure)
+function glottalPulse(phase, effort = 0.5) {
+  const e = effort < 0 ? 0 : effort > 1 ? 1 : effort;
+  const Tp = 0.5 - e * 0.2;     // 0.5 (lax) -> 0.3 (tense)
+  const Tn = 0.25 - e * 0.17;   // 0.25 (lax) -> 0.08 (tense)
+  const NORM = 0.1;
+  if (phase < Tp) {
+    return NORM * 0.5 * (Math.PI / Tp) * Math.sin(Math.PI * phase / Tp);
+  }
+  if (phase < Tp + Tn) {
+    return -NORM * (Math.PI / (2 * Tn)) * Math.sin(Math.PI * (phase - Tp) / (2 * Tn));
+  }
+  return 0;
+}
+
+// 32-bit xorshift LFSR
+function xorshift(state) {
+  let x = state | 0;
+  x ^= x << 13;
+  x ^= x >>> 17;
+  x ^= x << 5;
+  return x | 0;
+}
+
+// Soft-clip with a linear region up to ±0.85 and a smooth knee
+function softClip(x) {
+  const T = 0.85;
+  const a = x < 0 ? -x : x;
+  if (a <= T) return x;
+  const sign = x < 0 ? -1 : 1;
+  const excess = a - T;
+  return sign * (T + (1 - T) * excess / (excess + 1));
+}
+
+/* banks/bundled.js */
+// Auto-generated from src/engine/banks/*.json by tools/build-banks.js.
+// Do not edit by hand. Re-run the generator when banks change.
+
+const bundled = {
+  "ja-hecko-2026": {
+    "schemaVersion": 1,
+    "name": "ja-hecko-2026",
+    "displayName": "Japanese (.hecko, 2026)",
+    "language": "ja-JP",
+    "license": "MIT",
+    "extends": "klatt1980-en",
+    "source": "Vowel formant values contributed by .hecko on the klattsch Discord, May 2026.",
+    "phonemes": {
+      "I": {
+        "voicing": 1,
+        "F1": 350,
+        "F2": 2000,
+        "F3": 3000,
+        "BW1": 60,
+        "BW2": 130,
+        "BW3": 140,
+        "A1": 1,
+        "A2": 0.9,
+        "A3": 0.7,
+        "ipa": "i",
+        "example": "[i]ru"
+      },
+      "E": {
+        "voicing": 1,
+        "F1": 500,
+        "F2": 1700,
+        "F3": 2300,
+        "BW1": 60,
+        "BW2": 100,
+        "BW3": 250,
+        "A1": 1,
+        "A2": 0.9,
+        "A3": 0.7,
+        "ipa": "e̞",
+        "example": "[e]ki"
+      },
+      "A": {
+        "voicing": 1,
+        "F1": 750,
+        "F2": 1250,
+        "F3": 2250,
+        "BW1": 180,
+        "BW2": 110,
+        "BW3": 220,
+        "A1": 1,
+        "A2": 0.9,
+        "A3": 0.7,
+        "ipa": "ä",
+        "example": "[a]ru"
+      },
+      "O": {
+        "voicing": 1,
+        "F1": 500,
+        "F2": 850,
+        "F3": 2250,
+        "BW1": 60,
+        "BW2": 110,
+        "BW3": 130,
+        "A1": 1,
+        "A2": 0.9,
+        "A3": 0.7,
+        "ipa": "o̞",
+        "example": "[o]ni"
+      },
+      "U": {
+        "voicing": 1,
+        "F1": 450,
+        "F2": 1250,
+        "F3": 2150,
+        "BW1": 50,
+        "BW2": 120,
+        "BW3": 130,
+        "A1": 1,
+        "A2": 0.9,
+        "A3": 0.7,
+        "ipa": "ɯᵝ",
+        "example": "[u]nagi"
+      },
+      "DX": {
+        "voicing": 0.6,
+        "F1": 255,
+        "F2": 1325,
+        "F3": 2740,
+        "BW1": 55,
+        "BW2": 100,
+        "BW3": 225,
+        "A1": 0.65,
+        "A2": 0.55,
+        "A3": 0.5,
+        "isStop": true,
+        "ipa": "ɾ",
+        "example": "koko[r]o"
+      }
+    }
+  },
+  "ja-mokhtari-2000": {
+    "schemaVersion": 1,
+    "name": "ja-mokhtari-2000",
+    "displayName": "Japanese (Mokhtari & Tanaka 2000)",
+    "language": "ja-JP",
+    "license": "MIT",
+    "extends": "klatt1980-en",
+    "source": "\"A Corpus of Japanese Vowel Formant Patterns.\" Bulletin of the Electrotechnical Laboratory (ETL), Vol. 64, Special Issue, 57-66. Raw data file: https://web.archive.org/web/20240811224814/https://isd.pu-toyama.ac.jp/~parham/documents/formantsETL/MokhtariTanaka2000_ETLformantdata.txt . Frequencies and bandwidths rounded to the nearest Hz. Mokhtari & Tanaka covers vowels only; the alveolar tap (DX) is reproduced from the ja-hecko-2026 bank with credit to .hecko on the klattsch Discord.",
+    "phonemes": {
+      "I": {
+        "voicing": 1,
+        "F1": 298,
+        "F2": 2083,
+        "F3": 2954,
+        "BW1": 67,
+        "BW2": 130,
+        "BW3": 145,
+        "A1": 1,
+        "A2": 0.9,
+        "A3": 0.7,
+        "ipa": "i",
+        "example": "[i]ru"
+      },
+      "E": {
+        "voicing": 1,
+        "F1": 480,
+        "F2": 1857,
+        "F3": 2437,
+        "BW1": 65,
+        "BW2": 97,
+        "BW3": 257,
+        "A1": 1,
+        "A2": 0.9,
+        "A3": 0.7,
+        "ipa": "e̞",
+        "example": "[e]ki"
+      },
+      "A": {
+        "voicing": 1,
+        "F1": 744,
+        "F2": 1240,
+        "F3": 2426,
+        "BW1": 182,
+        "BW2": 117,
+        "BW3": 222,
+        "A1": 1,
+        "A2": 0.9,
+        "A3": 0.7,
+        "ipa": "ä",
+        "example": "[a]ru"
+      },
+      "O": {
+        "voicing": 1,
+        "F1": 460,
+        "F2": 857,
+        "F3": 2405,
+        "BW1": 61,
+        "BW2": 114,
+        "BW3": 134,
+        "A1": 1,
+        "A2": 0.9,
+        "A3": 0.7,
+        "ipa": "o̞",
+        "example": "[o]ni"
+      },
+      "U": {
+        "voicing": 1,
+        "F1": 355,
+        "F2": 1282,
+        "F3": 2233,
+        "BW1": 55,
+        "BW2": 129,
+        "BW3": 135,
+        "A1": 1,
+        "A2": 0.9,
+        "A3": 0.7,
+        "ipa": "ɯᵝ",
+        "example": "[u]nagi"
+      },
+      "DX": {
+        "voicing": 0.6,
+        "F1": 255,
+        "F2": 1325,
+        "F3": 2740,
+        "BW1": 55,
+        "BW2": 100,
+        "BW3": 225,
+        "A1": 0.65,
+        "A2": 0.55,
+        "A3": 0.5,
+        "isStop": true,
+        "ipa": "ɾ",
+        "example": "koko[r]o",
+        "source": "Reproduced from ja-hecko-2026 (RAYTRAC3R PR #59 / .hecko)."
+      }
+    }
+  },
+  "klatt1980-en": {
+    "schemaVersion": 1,
+    "name": "klatt1980-en",
+    "displayName": "English (Klatt 1980)",
+    "language": "en-US",
+    "license": "MIT",
+    "extends": null,
+    "source": "Klatt, D.H. (1980). \"Software for a cascade/parallel formant synthesizer.\" J. Acoust. Soc. Am. 67(3), Tables II (vowels) and III (consonants). Bandwidths and frequencies are verbatim from Klatt; amplitudes are approximated for our 3-formant parallel synth (Klatt uses six formants plus a bypass path for fricative spectra). Where Klatt places fricative energy in A3-A6 (~3-5 kHz parallel formants), we move our F3 channel up into that band to capture the hiss.",
+    "phonemes": {
+      "IY": {
+        "voicing": 1,
+        "F1": 310,
+        "F2": 2020,
+        "F3": 2960,
+        "BW1": 45,
+        "BW2": 200,
+        "BW3": 400,
+        "A1": 1,
+        "A2": 0.9,
+        "A3": 0.7,
+        "glideTo": {
+          "F1": 290,
+          "F2": 2070,
+          "F3": 2960
+        }
+      },
+      "IH": {
+        "voicing": 1,
+        "F1": 400,
+        "F2": 1800,
+        "F3": 2570,
+        "BW1": 50,
+        "BW2": 100,
+        "BW3": 140,
+        "A1": 1,
+        "A2": 0.9,
+        "A3": 0.7,
+        "glideTo": {
+          "F1": 470,
+          "F2": 1600,
+          "F3": 2600
+        }
+      },
+      "EH": {
+        "voicing": 1,
+        "F1": 530,
+        "F2": 1680,
+        "F3": 2500,
+        "BW1": 60,
+        "BW2": 90,
+        "BW3": 200,
+        "A1": 1,
+        "A2": 0.9,
+        "A3": 0.7,
+        "glideTo": {
+          "F1": 620,
+          "F2": 1530,
+          "F3": 2530
+        }
+      },
+      "AE": {
+        "voicing": 1,
+        "F1": 620,
+        "F2": 1660,
+        "F3": 2430,
+        "BW1": 70,
+        "BW2": 150,
+        "BW3": 320,
+        "A1": 1,
+        "A2": 0.9,
+        "A3": 0.7,
+        "glideTo": {
+          "F1": 650,
+          "F2": 1490,
+          "F3": 2470
+        }
+      },
+      "AA": {
+        "voicing": 1,
+        "F1": 700,
+        "F2": 1220,
+        "F3": 2600,
+        "BW1": 130,
+        "BW2": 70,
+        "BW3": 160,
+        "A1": 1,
+        "A2": 0.9,
+        "A3": 0.7
+      },
+      "AO": {
+        "voicing": 1,
+        "F1": 600,
+        "F2": 990,
+        "F3": 2570,
+        "BW1": 90,
+        "BW2": 100,
+        "BW3": 80,
+        "A1": 1,
+        "A2": 0.9,
+        "A3": 0.7,
+        "glideTo": {
+          "F1": 630,
+          "F2": 1040,
+          "F3": 2600
+        }
+      },
+      "AH": {
+        "voicing": 1,
+        "F1": 620,
+        "F2": 1220,
+        "F3": 2550,
+        "BW1": 80,
+        "BW2": 50,
+        "BW3": 140,
+        "A1": 1,
+        "A2": 0.9,
+        "A3": 0.7
+      },
+      "UH": {
+        "voicing": 1,
+        "F1": 450,
+        "F2": 1100,
+        "F3": 2350,
+        "BW1": 80,
+        "BW2": 100,
+        "BW3": 80,
+        "A1": 1,
+        "A2": 0.9,
+        "A3": 0.7,
+        "glideTo": {
+          "F1": 500,
+          "F2": 1180,
+          "F3": 2390
+        }
+      },
+      "UW": {
+        "voicing": 1,
+        "F1": 350,
+        "F2": 1250,
+        "F3": 2200,
+        "BW1": 65,
+        "BW2": 110,
+        "BW3": 140,
+        "A1": 1,
+        "A2": 0.9,
+        "A3": 0.7,
+        "glideTo": {
+          "F1": 320,
+          "F2": 900,
+          "F3": 2200
+        }
+      },
+      "ER": {
+        "voicing": 1,
+        "F1": 470,
+        "F2": 1270,
+        "F3": 1540,
+        "BW1": 100,
+        "BW2": 60,
+        "BW3": 110,
+        "A1": 1,
+        "A2": 0.9,
+        "A3": 0.7,
+        "glideTo": {
+          "F1": 420,
+          "F2": 1310,
+          "F3": 1540
+        }
+      },
+      "AY": {
+        "voicing": 1,
+        "F1": 660,
+        "F2": 1200,
+        "F3": 2550,
+        "BW1": 100,
+        "BW2": 70,
+        "BW3": 200,
+        "A1": 1,
+        "A2": 0.9,
+        "A3": 0.7,
+        "glideTo": {
+          "F1": 400,
+          "F2": 1880,
+          "F3": 2500
+        }
+      },
+      "AW": {
+        "voicing": 1,
+        "F1": 640,
+        "F2": 1230,
+        "F3": 2550,
+        "BW1": 80,
+        "BW2": 70,
+        "BW3": 140,
+        "A1": 1,
+        "A2": 0.9,
+        "A3": 0.7,
+        "glideTo": {
+          "F1": 420,
+          "F2": 940,
+          "F3": 2350
+        }
+      },
+      "EY": {
+        "voicing": 1,
+        "F1": 480,
+        "F2": 1720,
+        "F3": 2520,
+        "BW1": 70,
+        "BW2": 100,
+        "BW3": 200,
+        "A1": 1,
+        "A2": 0.9,
+        "A3": 0.7,
+        "glideTo": {
+          "F1": 330,
+          "F2": 2020,
+          "F3": 2600
+        }
+      },
+      "OW": {
+        "voicing": 1,
+        "F1": 540,
+        "F2": 1100,
+        "F3": 2300,
+        "BW1": 80,
+        "BW2": 70,
+        "BW3": 70,
+        "A1": 1,
+        "A2": 0.9,
+        "A3": 0.7,
+        "glideTo": {
+          "F1": 450,
+          "F2": 900,
+          "F3": 2300
+        }
+      },
+      "OY": {
+        "voicing": 1,
+        "F1": 550,
+        "F2": 960,
+        "F3": 2400,
+        "BW1": 80,
+        "BW2": 50,
+        "BW3": 130,
+        "A1": 1,
+        "A2": 0.9,
+        "A3": 0.7,
+        "glideTo": {
+          "F1": 360,
+          "F2": 1820,
+          "F3": 2450
+        }
+      },
+      "W": {
+        "voicing": 1,
+        "F1": 290,
+        "F2": 610,
+        "F3": 2150,
+        "BW1": 50,
+        "BW2": 80,
+        "BW3": 60,
+        "A1": 0.8,
+        "A2": 0.7,
+        "A3": 0.5
+      },
+      "Y": {
+        "voicing": 1,
+        "F1": 260,
+        "F2": 2070,
+        "F3": 3020,
+        "BW1": 40,
+        "BW2": 250,
+        "BW3": 500,
+        "A1": 0.8,
+        "A2": 0.7,
+        "A3": 0.5
+      },
+      "R": {
+        "voicing": 1,
+        "F1": 310,
+        "F2": 1060,
+        "F3": 1380,
+        "BW1": 70,
+        "BW2": 100,
+        "BW3": 120,
+        "A1": 0.8,
+        "A2": 0.7,
+        "A3": 0.5
+      },
+      "L": {
+        "voicing": 1,
+        "F1": 310,
+        "F2": 1050,
+        "F3": 2880,
+        "BW1": 50,
+        "BW2": 100,
+        "BW3": 280,
+        "A1": 0.8,
+        "A2": 0.7,
+        "A3": 0.5
+      },
+      "M": {
+        "voicing": 1,
+        "F1": 270,
+        "F2": 1270,
+        "F3": 2130,
+        "BW1": 40,
+        "BW2": 200,
+        "BW3": 200,
+        "A1": 0.7,
+        "A2": 0.18,
+        "A3": 0.1
+      },
+      "N": {
+        "voicing": 1,
+        "F1": 270,
+        "F2": 1340,
+        "F3": 2470,
+        "BW1": 40,
+        "BW2": 300,
+        "BW3": 300,
+        "A1": 0.7,
+        "A2": 0.2,
+        "A3": 0.12
+      },
+      "NG": {
+        "voicing": 1,
+        "F1": 270,
+        "F2": 2000,
+        "F3": 2700,
+        "BW1": 40,
+        "BW2": 300,
+        "BW3": 300,
+        "A1": 0.7,
+        "A2": 0.2,
+        "A3": 0.12
+      },
+      "F": {
+        "voicing": 0,
+        "F1": 340,
+        "F2": 1100,
+        "F3": 2080,
+        "BW1": 200,
+        "BW2": 200,
+        "BW3": 1000,
+        "A1": 0,
+        "A2": 0.1,
+        "A3": 0.15
+      },
+      "TH": {
+        "voicing": 0,
+        "F1": 320,
+        "F2": 1290,
+        "F3": 2540,
+        "BW1": 200,
+        "BW2": 200,
+        "BW3": 1000,
+        "A1": 0,
+        "A2": 0.08,
+        "A3": 0.18
+      },
+      "S": {
+        "voicing": 0,
+        "F1": 320,
+        "F2": 1390,
+        "F3": 5500,
+        "BW1": 200,
+        "BW2": 200,
+        "BW3": 1000,
+        "A1": 0,
+        "A2": 0,
+        "A3": 0.95
+      },
+      "SH": {
+        "voicing": 0,
+        "F1": 300,
+        "F2": 1840,
+        "F3": 2750,
+        "BW1": 200,
+        "BW2": 200,
+        "BW3": 1000,
+        "A1": 0,
+        "A2": 0.55,
+        "A3": 0.65
+      },
+      "V": {
+        "voicing": 0.45,
+        "F1": 220,
+        "F2": 1100,
+        "F3": 2080,
+        "BW1": 80,
+        "BW2": 100,
+        "BW3": 800,
+        "A1": 0.4,
+        "A2": 0.12,
+        "A3": 0.18
+      },
+      "DH": {
+        "voicing": 0.45,
+        "F1": 270,
+        "F2": 1290,
+        "F3": 2540,
+        "BW1": 80,
+        "BW2": 100,
+        "BW3": 800,
+        "A1": 0.4,
+        "A2": 0.1,
+        "A3": 0.2
+      },
+      "Z": {
+        "voicing": 0.45,
+        "F1": 240,
+        "F2": 1390,
+        "F3": 5500,
+        "BW1": 80,
+        "BW2": 100,
+        "BW3": 800,
+        "A1": 0.4,
+        "A2": 0,
+        "A3": 0.65
+      },
+      "ZH": {
+        "voicing": 0.45,
+        "F1": 270,
+        "F2": 1840,
+        "F3": 2750,
+        "BW1": 80,
+        "BW2": 100,
+        "BW3": 800,
+        "A1": 0.4,
+        "A2": 0.45,
+        "A3": 0.55
+      },
+      "HH": {
+        "voicing": 0,
+        "F1": 500,
+        "F2": 1500,
+        "F3": 2500,
+        "BW1": 300,
+        "BW2": 200,
+        "BW3": 300,
+        "A1": 0.4,
+        "A2": 0.4,
+        "A3": 0.3
+      },
+      "P": {
+        "voicing": 0,
+        "F1": 400,
+        "F2": 1100,
+        "F3": 2150,
+        "BW1": 300,
+        "BW2": 150,
+        "BW3": 220,
+        "A1": 0.1,
+        "A2": 0.2,
+        "A3": 0.25,
+        "isStop": true
+      },
+      "B": {
+        "voicing": 0.6,
+        "F1": 200,
+        "F2": 1100,
+        "F3": 2150,
+        "BW1": 60,
+        "BW2": 110,
+        "BW3": 130,
+        "A1": 0.5,
+        "A2": 0.2,
+        "A3": 0.2,
+        "isStop": true
+      },
+      "T": {
+        "voicing": 0,
+        "F1": 400,
+        "F2": 1600,
+        "F3": 2600,
+        "BW1": 300,
+        "BW2": 120,
+        "BW3": 250,
+        "A1": 0,
+        "A2": 0.3,
+        "A3": 0.55,
+        "isStop": true
+      },
+      "D": {
+        "voicing": 0.6,
+        "F1": 200,
+        "F2": 1600,
+        "F3": 2600,
+        "BW1": 60,
+        "BW2": 100,
+        "BW3": 170,
+        "A1": 0.5,
+        "A2": 0.4,
+        "A3": 0.5,
+        "isStop": true
+      },
+      "K": {
+        "voicing": 0,
+        "F1": 300,
+        "F2": 1990,
+        "F3": 2850,
+        "BW1": 250,
+        "BW2": 160,
+        "BW3": 330,
+        "A1": 0,
+        "A2": 0.5,
+        "A3": 0.4,
+        "isStop": true
+      },
+      "G": {
+        "voicing": 0.6,
+        "F1": 200,
+        "F2": 1990,
+        "F3": 2850,
+        "BW1": 60,
+        "BW2": 150,
+        "BW3": 280,
+        "A1": 0.5,
+        "A2": 0.5,
+        "A3": 0.4,
+        "isStop": true
+      },
+      "CH": {
+        "voicing": 0,
+        "F1": 350,
+        "F2": 1800,
+        "F3": 2820,
+        "BW1": 200,
+        "BW2": 90,
+        "BW3": 300,
+        "A1": 0,
+        "A2": 0.4,
+        "A3": 0.55,
+        "isStop": true
+      },
+      "JH": {
+        "voicing": 0.5,
+        "F1": 260,
+        "F2": 1800,
+        "F3": 2820,
+        "BW1": 60,
+        "BW2": 80,
+        "BW3": 270,
+        "A1": 0.4,
+        "A2": 0.4,
+        "A3": 0.5,
+        "isStop": true
+      },
+      "_": {
+        "voicing": 0,
+        "F1": 500,
+        "F2": 1500,
+        "F3": 2500,
+        "BW1": 80,
+        "BW2": 120,
+        "BW3": 160,
+        "A1": 0,
+        "A2": 0,
+        "A3": 0
+      }
+    }
+  }
+};
+
+/* banks/index.js */
+// Phoneme bank registry, layering, and resolved-bank lookup.
+
+
+
+const DEFAULT_BANK = 'klatt1980-en';
+
+const registry = new Map();
+const resolvedCache = new Map();
+
+for (const [name, bank] of Object.entries(bundled)) {
+  registry.set(name, bank);
+}
+
+function resolveInternal(name, visiting) {
+  if (visiting.has(name)) {
+    const path = [...visiting, name].join(' -> ');
+    throw new Error(`bank extends cycle detected: ${path}`);
+  }
+  const bank = registry.get(name);
+  if (!bank) {
+    throw new Error(`unknown bank: ${name}`);
+  }
+
+  let phonemes = {};
+  if (bank.extends) {
+    const parent = resolveInternal(bank.extends, new Set([...visiting, name]));
+    phonemes = { ...parent.phonemes };
+  }
+
+  for (const [code, entry] of Object.entries(bank.phonemes || {})) {
+    if (entry === null) {
+      delete phonemes[code];
+    } else {
+      phonemes[code] = entry;
+    }
+  }
+
+  return {
+    schemaVersion: bank.schemaVersion,
+    name: bank.name,
+    displayName: bank.displayName ?? bank.name,
+    language: bank.language ?? null,
+    license: bank.license ?? null,
+    source: bank.source ?? null,
+    extends: null,
+    phonemes,
+  };
+}
+
+function get(name) {
+  if (resolvedCache.has(name)) return resolvedCache.get(name);
+  if (!registry.has(name)) return undefined;
+  const resolved = resolveInternal(name, new Set());
+  resolvedCache.set(name, resolved);
+  return resolved;
+}
+
+function list() {
+  return [...registry.keys()];
+}
+
+const banks = { list, get, defaultName: DEFAULT_BANK };
+
+function registerBank(bank) {
+  if (!bank || typeof bank !== 'object') {
+    throw new Error('registerBank: bank must be an object');
+  }
+  if (!bank.name || typeof bank.name !== 'string') {
+    throw new Error('registerBank: bank.name is required');
+  }
+  if (bank.schemaVersion !== 1) {
+    throw new Error(
+      `registerBank: unsupported schemaVersion ${bank.schemaVersion} (expected 1)`,
+    );
+  }
+  registry.set(bank.name, bank);
+  resolvedCache.clear();
+}
+
+// Accepts a name string, a ResolvedBank, a raw bank object, or null (default).
+function resolveBank(bank, reg = banks) {
+  if (bank == null) {
+    return reg.get(DEFAULT_BANK);
+  }
+  if (typeof bank === 'string') {
+    const resolved = reg.get(bank);
+    if (!resolved) throw new Error(`unknown bank: ${bank}`);
+    return resolved;
+  }
+  if (typeof bank === 'object') {
+    if (bank.extends == null && bank.phonemes) {
+      return bank;
+    }
+    if (bank.name && registry.has(bank.name)) {
+      return banks.get(bank.name);
+    }
+    if (bank.name) {
+      registerBank(bank);
+      return banks.get(bank.name);
+    }
+  }
+  throw new Error('resolveBank: unsupported bank value');
+}
+
+/* phonemes.js */
+// Backward-compatible re-export of the default English bank for legacy
+// importers. New code should pass `opts.bank` to the compiler.
+
+
+
+const englishBank = banks.get(banks.defaultName);
+
+const phonemes = Object.freeze(englishBank.phonemes);
+
+const PHONEME_KEYS = Object.keys(phonemes).filter(
+  (k) => !k.startsWith('_'),
+);
+
+/* synth-core.js */
+// FormantSynth: the klattsch synthesis engine, free of any audio-API dependency.
+//
+// Usage:
+//
+//   import { FormantSynth } from './synth-core.js';
+//   const synth = new FormantSynth({ sampleRate: 48000, schedule });
+//   const buf = new Float32Array(48000 * 2);  // 2 seconds
+//   synth.process(buf);
+//
+// `schedule` is an array of { atMs, target, transitionMs } events; the synth
+// applies them in time order. Or drive it live with setTarget()
+
+
+
+const PARAMS = [
+  'F0', 'voicing',
+  'F1', 'BW1', 'A1',
+  'F2', 'BW2', 'A2',
+  'F3', 'BW3', 'A3',
+  'gain',
+  'vibratoDepth',   // Hz peak deviation
+  'vibratoRate',    // Hz LFO rate
+  'tremoloDepth',   // 0..1 amplitude modulation depth
+  'tremoloRate',    // Hz tremolo LFO rate
+  'aspiration',     // 0..1 noise mixed into voiced source (breathiness)
+  'tilt',           // -0.95..0.95 spectral tilt (positive = brighter)
+  'effort',         // 0..1 glottal pulse shape (0=lax, 1=tense)
+  'SING',           // [fork] 0..1 singer's-formant resonance (~2.9 kHz) on voiced sounds
+  'JIT',            // [fork] glottal-period jitter, percent
+  'HF',             // [fork] 0..1 fixed F4/F5 resonators (3.4k/4.6k): fuller, less nasal vowels
+  'TUNE',           // [fork] 0..1 formant tuning: F1 rises toward F0 on high notes (soprano technique)
+];
+
+const DEFAULT = {
+  F0: 120, voicing: 0,
+  F1: 500, BW1: 80,  A1: 0,
+  F2: 1500, BW2: 120, A2: 0,
+  F3: 2500, BW3: 160, A3: 0,
+  gain: 3.5,
+  vibratoDepth: 0,
+  vibratoRate: 5,
+  tremoloDepth: 0,
+  tremoloRate: 5,
+  aspiration: 0,
+  tilt: 0,
+  effort: 0.5,
+  SING: 0, JIT: 0, HF: 0, TUNE: 0,
+};
+
+class FormantSynth {
+  constructor({ sampleRate, initialTarget, schedule } = {}) {
+    if (!sampleRate || sampleRate <= 0) {
+      throw new Error('FormantSynth requires a positive sampleRate');
+    }
+    this.sr = sampleRate;
+    const init = initialTarget ?? {};
+    this.current = { ...DEFAULT, ...init };
+    this.target = { ...this.current };
+    this.increment = {};
+    for (const k of PARAMS) this.increment[k] = 0;
+    this.transitionSamples = 0;
+    this.glottalPhase = 0;
+    this.lfsr = 0xACE1ACE1 | 0;
+    this.vibratoPhase = 0;
+    this.tremoloPhase = 0;
+    this.tiltPrev = 0;
+    this.bp1 = new BandpassBiquad();
+    this.bp2 = new BandpassBiquad();
+    this.bp3 = new BandpassBiquad();
+    // [fork] singing extensions: F0 glide floor, vibrato delay, singer's formant, jitter
+    this.bp4 = new BandpassBiquad(); this.bp4.setFreq(2900, 400, sampleRate);
+    this.bp5 = new BandpassBiquad(); this.bp5.setFreq(3400, 300, sampleRate);
+    this.bp6 = new BandpassBiquad(); this.bp6.setFreq(4600, 400, sampleRate);
+    this.glideMs = 0; this.vdelMs = 0; this.f0Left = 0; this.vibAge = 1e9; this.noteF0 = -1e9; this.jit = 0;
+
+    this.schedule = (schedule ?? []).map(e => ({
+      atSample: Math.floor((e.atMs ?? 0) * this.sr / 1000),
+      target: e.target,
+      transitionSamples: Math.max(1, Math.floor((e.transitionMs ?? 30) * this.sr / 1000)),
+    }));
+    this.scheduleIdx = 0;
+    this.sampleCounter = 0;
+  }
+
+  // Schedule a new target. transitionMs samples are linearly interpolated
+  // from current state to the new target
+  setTarget(target, transitionMs = 30) {
+    const N = Math.max(1, Math.floor(transitionMs * this.sr / 1000));
+    this.transitionSamples = N;
+    for (const k of PARAMS) {
+      if (k in target) this.target[k] = target[k];
+      this.increment[k] = (this.target[k] - this.current[k]) / N;
+    }
+  }
+
+  // startCounter presets the schedule clock: negative delays the first event,
+  // positive drains already-past events on the first process() call.
+  queueSchedule(events, startCounter = 0) {
+    this.schedule = events.map(e => ({
+      atSample: Math.floor((e.atMs ?? 0) * this.sr / 1000),
+      target: e.target,
+      transitionSamples: Math.max(1, Math.floor((e.transitionMs ?? 30) * this.sr / 1000)),
+    }));
+    this.scheduleIdx = 0;
+    this.sampleCounter = startCounter;
+  }
+
+  reset(initialTarget) {
+    this.glottalPhase = 0;
+    this.vibratoPhase = 0;
+    this.tremoloPhase = 0;
+    this.lfsr = 0xACE1ACE1 | 0;
+    this.tiltPrev = 0;
+    this.bp1.reset();
+    this.bp2.reset();
+    this.bp3.reset();
+    this.bp4.reset(); this.bp5.reset(); this.bp6.reset();
+    this.glideMs = 0; this.vdelMs = 0; this.f0Left = 0; this.vibAge = 1e9; this.noteF0 = -1e9; this.jit = 0;
+    const init = initialTarget ?? {};
+    this.current = { ...DEFAULT, ...init };
+    this.target = { ...this.current };
+    for (const k of PARAMS) this.increment[k] = 0;
+    this.transitionSamples = 0;
+    this.schedule = [];
+    this.scheduleIdx = 0;
+    this.sampleCounter = 0;
+  }
+
+  // Render `out.length` samples into the given Float32Array
+  process(out) {
+    const cur = this.current;
+    for (let i = 0; i < out.length; i++) {
+      // Drain any baked-in schedule events whose time has arrived
+      while (this.scheduleIdx < this.schedule.length
+          && this.schedule[this.scheduleIdx].atSample <= this.sampleCounter) {
+        const evt = this.schedule[this.scheduleIdx++];
+        const N = evt.transitionSamples;
+        this.transitionSamples = N;
+        for (const k of PARAMS) {
+          if (k in evt.target) this.target[k] = evt.target[k];
+          this.increment[k] = (this.target[k] - this.current[k]) / N;
+        }
+        // [fork] GLIDE=ms sets a minimum F0 transition time (portamento between notes);
+        // VDELAY=ms fades vibrato in after every new note.
+        if (evt.target.GLIDE !== undefined) this.glideMs = evt.target.GLIDE;
+        if (evt.target.VDELAY !== undefined) this.vdelMs = evt.target.VDELAY;
+        if ('F0' in evt.target) {
+          if (Math.abs(evt.target.F0 - this.noteF0) > 3) { this.vibAge = 0; this.noteF0 = evt.target.F0; }
+          if (this.glideMs > 0) {
+            const Ng = Math.max(N, Math.floor(this.glideMs * this.sr / 1000));
+            this.f0Left = Ng;
+            this.increment.F0 = (this.target.F0 - this.current.F0) / Ng;
+          } else this.f0Left = 0;
+        }
+      }
+      this.sampleCounter++;
+
+      if (this.transitionSamples > 0) {
+        for (const k of PARAMS) { if (k === 'F0' && this.f0Left > 0) continue; cur[k] += this.increment[k]; }
+        this.transitionSamples--;
+        if (this.transitionSamples === 0) {
+          for (const k of PARAMS) { if (k === 'F0' && this.f0Left > 0) continue; cur[k] = this.target[k]; }
+        }
+      }
+      if (this.f0Left > 0) {
+        cur.F0 += this.increment.F0;
+        if (--this.f0Left === 0) cur.F0 = this.target.F0;
+      }
+
+      // Vibrato LFO modulates F0 around its target value
+      this.vibratoPhase += 2 * Math.PI * cur.vibratoRate / this.sr;
+      this.vibratoPhase -= 2 * Math.PI * Math.floor(this.vibratoPhase / (2 * Math.PI));
+      const vf = this.vdelMs > 0 ? Math.min(1, this.vibAge++ / (this.vdelMs * this.sr / 1000)) : 1;
+      const effF0 = cur.F0 + cur.vibratoDepth * vf * Math.sin(this.vibratoPhase);
+
+      // Tremolo LFO modulates output amplitude
+      this.tremoloPhase += 2 * Math.PI * cur.tremoloRate / this.sr;
+      this.tremoloPhase -= 2 * Math.PI * Math.floor(this.tremoloPhase / (2 * Math.PI));
+      const tremoloMod = 1 - cur.tremoloDepth * (0.5 + 0.5 * Math.sin(this.tremoloPhase));
+
+      const v = cur.voicing < 0 ? 0 : cur.voicing > 1 ? 1 : cur.voicing;
+      this.lfsr = xorshift(this.lfsr);
+      const noiseSample = this.lfsr / 2147483648;
+      const pulseVal = glottalPulse(this.glottalPhase, cur.effort);
+      const voicedGain = 1 - cur.aspiration * 0.85;
+      const exc = v * pulseVal * voicedGain
+                + (1 - v) * noiseSample * 0.35
+                + cur.aspiration * noiseSample * 0.5;
+      if (cur.JIT > 0) {
+        if (this.glottalPhase + effF0 / this.sr >= 1) this.jit = noiseSample * cur.JIT * 0.01;
+      } else this.jit = 0;
+      this.glottalPhase += effF0 * (1 + this.jit) / this.sr;
+      this.glottalPhase -= Math.floor(this.glottalPhase);
+
+      let f1 = cur.F1;
+      if (cur.TUNE > 0 && v > 0.5) { const t = Math.min(effF0 * 1.1, cur.F1 * 1.8); if (t > f1) f1 += (t - f1) * cur.TUNE; }
+      this.bp1.setFreq(f1, cur.BW1, this.sr);
+      this.bp2.setFreq(cur.F2, cur.BW2, this.sr);
+      this.bp3.setFreq(cur.F3, cur.BW3, this.sr);
+
+      let y = (this.bp1.process(exc) * cur.A1
+              +  this.bp2.process(exc) * cur.A2
+              +  this.bp3.process(exc) * cur.A3) * cur.gain * tremoloMod;
+
+      if (cur.SING > 0) y += this.bp4.process(exc) * cur.SING * cur.gain * v * tremoloMod;
+
+      if (cur.HF > 0) y += (this.bp5.process(exc) * 0.5 + this.bp6.process(exc) * 0.25) * cur.HF * cur.gain * v * tremoloMod;
+
+      const tilted = y - cur.tilt * this.tiltPrev;
+      this.tiltPrev = y;
+
+      out[i] = softClip(tilted);
+    }
+  }
+}
+
+// Convenience: render a complete utterance offline
+function renderToBuffer({ sampleRate = 48000, schedule, totalMs, initialTarget } = {}) {
+  if (totalMs == null) {
+    if (!schedule || !schedule.length) throw new Error('renderToBuffer needs totalMs or a non-empty schedule');
+    totalMs = schedule[schedule.length - 1].atMs + 200;
+  }
+  const samples = Math.ceil(totalMs * sampleRate / 1000);
+  const buf = new Float32Array(samples);
+  const synth = new FormantSynth({ sampleRate, initialTarget, schedule });
+  synth.process(buf);
+  return buf;
+}
+
+/* sequencer.js */
+// Phoneme-string parser and schedule compiler
+
+
+
+const PAUSE_MS = { ',': 100, ';': 200, '.': 300 };
+
+// Convert note names like "C4", "C#5", "Db3", "A-1" to Hz.
+const NOTE_SEMITONES = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+function noteToHz(name) {
+  const m = name.match(/^([A-G])([b#]?)(-?\d+)$/);
+  if (!m) return null;
+  const [, letter, accidental, octaveStr] = m;
+  let semi = NOTE_SEMITONES[letter];
+  if (accidental === '#') semi += 1;
+  else if (accidental === 'b') semi -= 1;
+  const octave = parseInt(octaveStr, 10);
+  const midi = (octave + 1) * 12 + semi;
+  return 440 * Math.pow(2, (midi - 69) / 12);
+}
+
+const DEFAULTS = Object.freeze({
+  baseF0: 120,
+  rate: 110,                  // ms per phoneme
+  stressDurationFactor: 1.5,
+  stressF0Lift: 8,            // Hz
+  stopBurstMs: 25,
+  defaultTransitionMs: 35,
+  sentenceFinalHoldMs: 0,
+  fadeOutMs: 100,
+  trailOffMs: 150,
+});
+
+const HOMOGLYPH_MAP = {
+  // Greek uppercase that look like Latin uppercase
+  'Α':'A', 'Β':'B', 'Ε':'E', 'Η':'H', 'Ι':'I', 'Κ':'K',
+  'Μ':'M', 'Ν':'N', 'Ο':'O', 'Ρ':'P', 'Τ':'T', 'Υ':'Y', 'Ζ':'Z',
+  // Cyrillic uppercase that look like Latin uppercase
+  'А':'A', 'В':'B', 'С':'C', 'Е':'E', 'Н':'H', 'К':'K',
+  'М':'M', 'О':'O', 'Р':'P', 'Т':'T',
+  // Cyrillic lowercase
+  'а':'a', 'с':'c', 'е':'e', 'о':'o', 'р':'p',
+};
+const HOMOGLYPH_RE = new RegExp('[' + Object.keys(HOMOGLYPH_MAP).join('') + ']', 'g');
+const ZERO_WIDTH_RE = new RegExp(
+  '[' + [0x200B, 0x200C, 0x200D, 0x2060, 0xFEFF].map(c => String.fromCharCode(c)).join('') + ']',
+  'g',
+);
+
+function normalize(input) {
+  return input
+    .normalize('NFKC')
+    .replace(ZERO_WIDTH_RE, '')
+    .replace(HOMOGLYPH_RE, ch => HOMOGLYPH_MAP[ch] ?? ch);
+}
+
+function classifyPart(part) {
+  if (part === '(') return { type: 'syllable_open' };
+  if (part === ')') return { type: 'syllable_close' };
+  if (part in PAUSE_MS) return { type: 'pause', ms: PAUSE_MS[part] };
+  if (part === '!' || part === "'") return { type: 'stress_mark' };
+
+  const bankSwitch = part.match(/^\[bank=([A-Za-z0-9_.\-]+)\]$/);
+  if (bankSwitch) return { type: 'bank_switch', name: bankSwitch[1] };
+  if (part === '[bank]') return { type: 'bank_reset' };
+
+  const engineSwitch = part.match(/^\[engine=([A-Za-z0-9_.\-]+)\]$/);
+  if (engineSwitch) return { type: 'engine_switch', name: engineSwitch[1] };
+  if (part === '[engine]') return { type: 'engine_reset' };
+
+  const bracket = part.match(/^\[(\w+)=(-?\d+(?:\.\d+)?)\]$/);
+  if (bracket) {
+    return { type: 'directive', key: bracket[1], value: Number(bracket[2]), relative: false };
+  }
+
+  // Bare uppercase bracket resets an extended (engine-specific) directive to its
+  // default, e.g. `[FNZ]`. The value form `[FNZ=450]` is caught by the generic
+  // bracket above; lowercase brackets are not directives.
+  const bracketReset = part.match(/^\[([A-Z]\w*)\]$/);
+  if (bracketReset) return { type: 'directive', key: bracketReset[1], reset: true };
+
+  const noteForm = part.match(/^(b)(=)?([A-G][b#]?-?\d+)$/);
+  if (noteForm) {
+    const hz = noteToHz(noteForm[3]);
+    if (hz != null) return { type: 'directive', key: 'base', value: hz, relative: false };
+  }
+
+  const compact = part.match(/^([a-z])(?:(=)?(([+-])?\d+(?:\.\d+)?))?$/);
+  if (compact) {
+    const [, letter, eq, full, sign] = compact;
+    const keyMap = {
+      b: 'base', r: 'rate', p: 'pause', s: 'scale',
+      v: 'vibrato', w: 'vibratoRate',
+      m: 'tremolo', n: 'tremoloRate',
+      h: 'aspiration', t: 'tilt', g: 'effort',
+    };
+    const key = keyMap[letter];
+    if (key) {
+      if (full === undefined) {
+        // Bare letter reset to initial value, drop bare `p`
+        if (key !== 'pause') return { type: 'directive', key, reset: true };
+        return null;
+      }
+      const value = Number(full);
+      const relative = !eq && (sign === '+' || sign === '-');
+      return { type: 'directive', key, value, relative };
+    }
+  }
+
+  const phoneme = part.match(/^([A-Z]+)(['!])?(?:\(([+-]\d+(?:\.\d+)?)\)|([+-]\d+(?:\.\d+)?))?$/);
+  if (phoneme) {
+    const transientDelta = phoneme[3] !== undefined ? Number(phoneme[3]) : null;
+    const stickyDelta = phoneme[4] !== undefined ? Number(phoneme[4]) : null;
+    return {
+      type: 'phoneme',
+      code: phoneme[1],
+      stressed: phoneme[2] !== undefined,
+      pitchDelta: transientDelta ?? stickyDelta ?? 0,
+      transient: transientDelta !== null,
+    };
+  }
+
+  return { type: 'unknown', text: part };
+}
+
+function tokenize(rawInput) {
+  const source = normalize(rawInput);
+  const len = source.length;
+  const tokens = [];
+  let i = 0;
+
+  const findBlockEnd = (start) => {
+    const end = source.indexOf('*/', start + 2);
+    return end === -1 ? len : end + 2;
+  };
+
+  while (i < len) {
+    const c = source[i];
+    if (/\s/.test(c)) { i++; continue; }
+    // Line comment: # only at boundary (start of input or after whitespace).
+    if (c === '#' && (i === 0 || /\s/.test(source[i - 1]))) {
+      while (i < len && source[i] !== '\n') i++;
+      continue;
+    }
+    // Block comment
+    if (c === '/' && source[i + 1] === '*') {
+      i = findBlockEnd(i);
+      continue;
+    }
+
+    const srcStart = i;
+    let part = '';
+    while (i < len && !/\s/.test(source[i])) {
+      if (source[i] === '/' && source[i + 1] === '*') {
+        i = findBlockEnd(i);
+        continue;
+      }
+      part += source[i];
+      i++;
+    }
+    const srcEnd = i;
+    if (!part) continue;
+
+    const tok = classifyPart(part);
+    if (!tok) continue;
+    tok.srcStart = srcStart;
+    tok.srcEnd = srcEnd;
+
+    if (tok.type === 'stress_mark') {
+      for (let j = tokens.length - 1; j >= 0; j--) {
+        if (tokens[j].type === 'phoneme') { tokens[j].stressed = true; break; }
+      }
+      continue;
+    }
+    tokens.push(tok);
+  }
+
+  return { tokens, source };
+}
+
+// Compile one voice section (a run of tokens with no [voice=N] marker) into a
+// standalone schedule. Each section derives its initial state from opts.
+function compileSection(tokens, opts = {}, source = '', sectionSrcStart = 0) {
+  const initialBaseF0      = opts.baseF0 ?? DEFAULTS.baseF0;
+  const initialRate        = opts.rate ?? DEFAULTS.rate;
+  const initialScale       = opts.scale ?? 1.0;
+  const initialVibrato     = opts.vibratoDepth ?? 0;
+  const initialVibratoRate = opts.vibratoRate ?? 5;
+  const initialTremolo     = opts.tremoloDepth ?? 0;
+  const initialTremoloRate = opts.tremoloRate ?? 5;
+  const initialAspiration  = opts.aspiration ?? 0;
+  const initialTilt        = opts.tilt ?? 0;
+  const initialEffort      = opts.effort ?? 0.5;
+  const registry           = opts.registry ?? banks;
+  const initialPhonemes    = resolveBank(opts.bank, registry).phonemes;
+  let phonemes             = initialPhonemes;
+  let f0           = initialBaseF0;
+  let rate         = initialRate;
+  let scale        = initialScale;
+  let vibrato      = initialVibrato;
+  let vibratoRate  = initialVibratoRate;
+  let tremolo      = initialTremolo;
+  let tremoloRate  = initialTremoloRate;
+  let aspiration   = initialAspiration;
+  let tilt         = initialTilt;
+  let effort       = initialEffort;
+  // Bare `b` / `r` / `s` / `v` / `h` / `t` / `g` reset to opts values
+  let engine       = opts.engine ?? null;
+  // Extended engine-specific directives (uppercase bracket forms like [OQ=0.6]).
+  // klattsch does not interpret these; they ride into every subsequent schedule
+  // target for a consuming engine to read.
+  const extras = { ...(opts.extras ?? {}) };
+  const schedule = [];
+  const warnings = [];
+  const phrases = [];
+  let timeMs = 0;
+  // phrase covers [phraseSrcStart .. token.srcEnd) of source and time
+  // [phraseTimeStart .. timeMs] when the next sound finishes
+  let phraseSrcStart = sectionSrcStart;
+  let phraseTimeStart = 0;
+  const emitPhrase = (t) => {
+    phrases.push({
+      srcStart: phraseSrcStart,
+      srcEnd: t.srcEnd,
+      // the audible token
+      tokenSrcStart: t.srcStart,
+      tStartMs: phraseTimeStart,
+      tEndMs: timeMs,
+      kind: t.type,
+      phoneme: t.type === 'phoneme' ? t.code : null,
+    });
+    phraseSrcStart = t.srcEnd;
+    phraseTimeStart = timeMs;
+  };
+
+  // Apply the running formant scale to a phoneme parameter set.
+  // `glideTo` overrides the formant fields for diphthong endpoints
+  const scaled = (p, f0Hz, glideTo = null) => {
+    const src = glideTo ? { ...p, ...glideTo } : p;
+    const out = {
+      ...p, ...glideTo,
+      F0: f0Hz,
+      F1: src.F1 * scale, F2: src.F2 * scale, F3: src.F3 * scale,
+      BW1: src.BW1 * scale, BW2: src.BW2 * scale, BW3: src.BW3 * scale,
+    };
+    // Scale any higher formant fields a bank defines (F4/BW4 and up) so an
+    // engine reading them tracks the running formant scale like F1-3 do.
+    for (const k of Object.keys(src)) {
+      if (/^(F|BW)[4-9]$/.test(k)) out[k] = src[k] * scale;
+    }
+    return out;
+  };
+
+  const renderPhoneme = (t, slotMs) => {
+    const p = phonemes[t.code];
+    if (!p) {
+      warnings.push(`unknown phoneme: ${t.code}`);
+      return 0;
+    }
+    const startF0 = t.stressed ? f0 + DEFAULTS.stressF0Lift : f0;
+    const endF0 = startF0 + t.pitchDelta;
+    if (p.isStop) {
+      const burstMs = Math.min(DEFAULTS.stopBurstMs, slotMs * 0.3);
+      const silenceMs = slotMs - burstMs;
+      silence(Math.min(20, silenceMs * 0.4));
+      timeMs += silenceMs;
+      emit(scaled(p, startF0), Math.min(5, burstMs * 0.2));
+      timeMs += burstMs;
+      return slotMs;
+    } else if (p.glideTo) {
+      // [fork] [DGL=ms]: sung diphthongs hold the first vowel and glide only at the end
+      const dg = extras.DGL > 0 ? Math.min(extras.DGL, slotMs * 0.5) : 0;
+      const glide = dg || slotMs * 0.50;
+      const offset = dg ? Math.min(dg * 0.3, slotMs * 0.15) : slotMs * 0.25;
+      const onset = dg ? slotMs - glide - offset : slotMs * 0.25;
+      emit(scaled(p, startF0), Math.min(20, onset));
+      timeMs += onset;
+      emit(scaled(p, endF0, p.glideTo), glide);
+      timeMs += glide + offset;
+      return slotMs;
+    } else if (t.pitchDelta !== 0) {
+      emit(scaled(p, startF0), Math.min(25, slotMs * 0.25));
+      timeMs += slotMs * 0.25;
+      emit(scaled(p, endF0), slotMs * 0.6);
+      timeMs += slotMs * 0.75;
+      return slotMs;
+    } else {
+      const trans = Math.min(DEFAULTS.defaultTransitionMs, slotMs * 0.4);
+      emit(scaled(p, startF0), trans);
+      timeMs += slotMs;
+      return slotMs;
+    }
+  };
+
+  let inSyllable = false;
+  let syllableQueue = [];
+  const flushSyllable = () => {
+    if (!syllableQueue.length) { inSyllable = false; return; }
+    const slot = rate / syllableQueue.length;
+    for (const t of syllableQueue) {
+      renderPhoneme(t, slot);
+      emitPhrase(t);
+      if (!t.transient) f0 += t.pitchDelta;
+    }
+    syllableQueue = [];
+    inSyllable = false;
+  };
+
+  const stateExtras = () => ({
+    vibratoDepth: vibrato,
+    vibratoRate,
+    tremoloDepth: tremolo,
+    tremoloRate,
+    aspiration,
+    tilt,
+    effort,
+  });
+
+  const emit = (target, transitionMs) => {
+    schedule.push({
+      atMs: timeMs,
+      target: { ...target, ...extras, ...stateExtras() },
+      transitionMs,
+    });
+  };
+  const silence = (transitionMs = 30) => emit({ A1: 0, A2: 0, A3: 0 }, transitionMs);
+
+  for (const t of tokens) {
+    if (t.type === 'unknown') {
+      warnings.push(`unknown token: ${t.text}`);
+      continue;
+    }
+
+    if (t.type === 'bank_switch') {
+      const target = registry.get(t.name);
+      if (!target) {
+        warnings.push(`unknown bank: ${t.name}`);
+        continue;
+      }
+      phonemes = target.phonemes;
+      continue;
+    }
+    if (t.type === 'bank_reset') {
+      phonemes = initialPhonemes;
+      continue;
+    }
+
+    if (t.type === 'engine_switch') {
+      engine = t.name;
+      continue;
+    }
+    if (t.type === 'engine_reset') {
+      engine = opts.engine ?? null;
+      continue;
+    }
+
+    if (t.type === 'syllable_open') {
+      if (inSyllable) {
+        warnings.push('nested ( ignored');
+        continue;
+      }
+      inSyllable = true;
+      syllableQueue = [];
+      continue;
+    }
+    if (t.type === 'syllable_close') {
+      if (!inSyllable) {
+        warnings.push('unmatched )');
+        continue;
+      }
+      flushSyllable();
+      continue;
+    }
+
+    if (t.type === 'directive') {
+      switch (t.key) {
+        case 'base':
+        case 'pitch':
+          if (t.reset) f0 = initialBaseF0;
+          else if (t.relative) f0 += t.value;
+          else f0 = t.value;
+          break;
+        case 'rate':
+          if (t.reset) rate = initialRate;
+          else if (t.relative) rate += t.value;
+          else rate = t.value;
+          break;
+        case 'scale':
+          if (t.reset) scale = initialScale;
+          else if (t.relative) scale += t.value;
+          else scale = t.value;
+          break;
+        case 'vibrato':
+          if (t.reset) vibrato = initialVibrato;
+          else if (t.relative) vibrato += t.value;
+          else vibrato = t.value;
+          break;
+        case 'vibratoRate':
+          if (t.reset) vibratoRate = initialVibratoRate;
+          else if (t.relative) vibratoRate += t.value;
+          else vibratoRate = t.value;
+          break;
+        case 'tremolo':
+          if (t.reset) tremolo = initialTremolo;
+          else if (t.relative) tremolo += t.value;
+          else tremolo = t.value;
+          break;
+        case 'tremoloRate':
+          if (t.reset) tremoloRate = initialTremoloRate;
+          else if (t.relative) tremoloRate += t.value;
+          else tremoloRate = t.value;
+          break;
+        case 'aspiration':
+          if (t.reset) aspiration = initialAspiration;
+          else if (t.relative) aspiration += t.value;
+          else aspiration = t.value;
+          break;
+        case 'tilt':
+          if (t.reset) tilt = initialTilt;
+          else if (t.relative) tilt += t.value;
+          else tilt = t.value;
+          break;
+        case 'effort':
+          if (t.reset) effort = initialEffort;
+          else if (t.relative) effort += t.value;
+          else effort = t.value;
+          break;
+        case 'pause':
+          silence();
+          timeMs += Math.abs(t.value);
+          emitPhrase(t);
+          break;
+        default:
+          // Uppercase directive keys (e.g. [OQ=0.6], [FNZ=450]) are extended,
+          // engine-specific state. Accumulate them into `extras` so they ride
+          // into every subsequent target; a bare [OQ] clears the override.
+          if (/^[A-Z]/.test(t.key)) {
+            if (t.reset) delete extras[t.key];
+            else extras[t.key] = t.value;
+          } else {
+            warnings.push(`unknown directive: ${t.key}`);
+          }
+      }
+      continue;
+    }
+
+    if (t.type === 'pause') {
+      silence();
+      timeMs += t.ms;
+      emitPhrase(t);
+      continue;
+    }
+
+    // phoneme: defer to the group buffer if inside (...), otherwise render
+    // straight to the schedule
+    if (inSyllable) {
+      syllableQueue.push(t);
+      continue;
+    }
+
+    const phoneRate = t.stressed ? rate * DEFAULTS.stressDurationFactor : rate;
+    renderPhoneme(t, phoneRate);
+    emitPhrase(t);
+
+    if (!t.transient) f0 += t.pitchDelta;
+  }
+
+  if (inSyllable) {
+    warnings.push('unclosed (');
+    flushSyllable();
+  }
+
+  timeMs += DEFAULTS.sentenceFinalHoldMs;
+  silence(DEFAULTS.fadeOutMs);
+  timeMs += DEFAULTS.trailOffMs;
+
+  // Hold the final phrase highlighted
+  if (phrases.length) phrases[phrases.length - 1].tEndMs = timeMs;
+
+  return { schedule, totalMs: timeMs, warnings, phrases, source, engine };
+}
+
+function compile(parsed, opts = {}) {
+  // accept { tokens, source } shape from tokenize(), fallback to legacy array
+  const tokens = Array.isArray(parsed) ? parsed : parsed.tokens;
+  const source = Array.isArray(parsed) ? '' : (parsed.source ?? '');
+
+  // Partition tokens into voice sections at each [voice=N] marker. Sections are
+  // positional. Text before the first marker is voice 0. Each section compiles
+  // independently.
+  const sections = [[]];
+  const sectionStarts = [0];
+  for (const t of tokens) {
+    if (t.type === 'directive' && t.key === 'voice') {
+      sections.push([]);
+      sectionStarts.push(t.srcEnd ?? 0);
+      continue;
+    }
+    sections[sections.length - 1].push(t);
+  }
+
+  const voices = sections.map((toks, i) => compileSection(toks, opts, source, sectionStarts[i]));
+
+  // Backward-compatible top level: schedule/phrases are voice 0, totalMs is the
+  // max across sections, warnings are merged.
+  return {
+    schedule: voices[0].schedule,
+    totalMs: Math.max(...voices.map(v => v.totalMs)),
+    warnings: voices.flatMap(v => v.warnings),
+    phrases: voices[0].phrases,
+    engine: voices[0].engine,
+    source,
+    voices: voices.map(v => ({ schedule: v.schedule, totalMs: v.totalMs, phrases: v.phrases, engine: v.engine })),
+  };
+}
+
+function compileString(input, opts) {
+  return compile(tokenize(input), opts);
+}
+
+/* wav.js */
+// Minimal RIFF/WAVE encoder w/ normalization. Optionally embeds a LIST INFO
+// chunk after the data chunk with ISFT (software identifier) and ICMT (free-form
+// comment, used here to round-trip the source utterance string).
+
+function buildInfoChunk(metadata) {
+  const enc = new TextEncoder();
+  const subs = [];
+  if (metadata.software) subs.push({ id: 'ISFT', data: enc.encode(metadata.software) });
+  if (metadata.comment)  subs.push({ id: 'ICMT', data: enc.encode(metadata.comment) });
+  if (!subs.length) return null;
+  // LIST payload = 'INFO' fourcc (4 bytes) + each sub-chunk (8-byte header
+  // + data + 1 byte of padding to keep chunks word-aligned when odd-sized).
+  let payloadSize = 4;
+  for (const s of subs) payloadSize += 8 + s.data.length + (s.data.length % 2);
+  const out = new Uint8Array(8 + payloadSize);
+  const dv = new DataView(out.buffer);
+  let o = 0;
+  out.set([0x4C, 0x49, 0x53, 0x54], o); o += 4;
+  dv.setUint32(o, payloadSize, true); o += 4;
+  out.set([0x49, 0x4E, 0x46, 0x4F], o); o += 4;
+  for (const s of subs) {
+    for (let i = 0; i < 4; i++) out[o + i] = s.id.charCodeAt(i);
+    o += 4;
+    dv.setUint32(o, s.data.length, true); o += 4;
+    out.set(s.data, o);
+    o += s.data.length + (s.data.length % 2);
+  }
+  return out;
+}
+
+function encodeWav(float32, sampleRate, { peakNormalize = 0.95, metadata = null } = {}) {
+  let gain = 1;
+  if (peakNormalize) {
+    let peak = 0;
+    for (let i = 0; i < float32.length; i++) {
+      const a = float32[i] < 0 ? -float32[i] : float32[i];
+      if (a > peak) peak = a;
+    }
+    if (peak > 0) gain = peakNormalize / peak;
+  }
+
+  const dataBytes = float32.length * 2;
+  const infoBytes = metadata ? buildInfoChunk(metadata) : null;
+  const totalSize = 44 + dataBytes + (infoBytes ? infoBytes.length : 0);
+  const buf = new ArrayBuffer(totalSize);
+  const view = new DataView(buf);
+  const u8 = new Uint8Array(buf);
+
+  view.setUint32(0,  0x52494646, false);     // "RIFF"
+  view.setUint32(4,  totalSize - 8, true);
+  view.setUint32(8,  0x57415645, false);     // "WAVE"
+  view.setUint32(12, 0x666d7420, false);     // "fmt "
+  view.setUint32(16, 16, true);              // PCM fmt chunk size
+  view.setUint16(20, 1, true);               // format = PCM
+  view.setUint16(22, 1, true);               // mono
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  view.setUint32(36, 0x64617461, false);     // "data"
+  view.setUint32(40, dataBytes, true);
+
+  const offset = 44;
+  for (let i = 0; i < float32.length; i++) {
+    let s = float32[i] * gain;
+    if (s > 1) s = 1;
+    else if (s < -1) s = -1;
+    view.setInt16(offset + i * 2, Math.round(s * 32767), true);
+  }
+
+  if (infoBytes) u8.set(infoBytes, 44 + dataBytes);
+
+  return { bytes: new Uint8Array(buf), gain };
+}
+
+return{compileString,compile,tokenize,renderToBuffer,FormantSynth,encodeWav,banks};
+})();
+// core
+const $=id=>document.getElementById(id),st=s=>$('st').textContent=s,NM=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const V=new Set('AA AE AH AO AW AY EH ER EY IH IY OW OY UH UW A I U E O'.split(' ')),UV=new Set('F TH S SH HH P T K CH'.split(' ')),ST=new Set('P B T D K G CH JH'.split(' '));
+const DUR={S:110,SH:120,F:90,TH:90,HH:70,CH:100,P:60,T:55,K:65,B:50,D:45,G:55,JH:80,V:70,DH:60,Z:90,ZH:90,M:70,N:65,NG:80,L:70,R:70,W:60,Y:55,DX:30};
+const hz=m=>440*2**((m-69)/12),nm=m=>{m=Math.round(m);return NM[(m%12+12)%12]+(Math.floor(m/12)-1)};
+const parseNote=s=>{const k=/^([A-G])([#b]?)(-?\d+)$/.exec(s.trim());return k?(+k[3]+1)*12+{C:0,D:2,E:4,F:5,G:7,A:9,B:11}[k[1]]+(k[2]=='#'?1:k[2]=='b'?-1:0):null};
+const med=a=>{const b=a.filter(x=>x==x).sort((x,y)=>x-y);return b.length?b[b.length>>1]:NaN},sum=a=>a.reduce((x,y)=>x+y,0);
+let A=null,notes=[],sel=-1,CMU=null,file=null,view={t:0,pps:80};const au=$('au'),cv=$('cv'),cx=cv.getContext('2d');
+
+// pronunciation
+const LEX={a:'AH',the:'DH AH',i:'AY',you:'Y UW',to:'T UW',of:'AH V',and:'AE N D',my:'M AY',me:'M IY',oh:'OW',yeah:'Y EH',la:'L AA',na:'N AA',da:'D AA',no:'N OW',we:'W IY',be:'B IY',do:'D UW',is:'IH Z',it:'IH T',in:'IH N'};
+(async()=>{for(const u of['https://cdn.jsdelivr.net/npm/cmu-pronouncing-dictionary@3.0.0/+esm','https://esm.sh/cmu-pronouncing-dictionary@3.0.0'])try{CMU=(await import(u)).dictionary;$('cm').textContent='CMU pronouncing dictionary loaded.';if(RAW)load(RAW);return}catch(e){}
+$('cm').textContent='Offline: using built-in spelling rules. Check the phonemes in the piano roll, or type {HH AY} for exact ones.'})();
+const RU=[['tion','SH AH N'],['igh','AY'],['ough','AO'],['ck','K'],['ch','CH'],['sh','SH'],['th','TH'],['ng','NG'],['ph','F'],['wh','W'],['kn','N'],['wr','R'],['qu','K W'],['ee','IY'],['ea','IY'],['oo','UW'],['ou','AW'],['ow','OW'],['oi','OY'],['oy','OY'],['ai','EY'],['ay','EY'],['au','AO'],['aw','AO'],['ie','IY'],['ar','AA R'],['or','AO R'],['er','ER'],['ir','ER'],['ur','ER'],['A','EY'],['I','AY'],['O','OW'],['U','UW'],['a','AE'],['e','EH'],['i','IH'],['o','AA'],['u','AH'],['y','IY'],['x','K S']];
+'b B,c K,d D,f F,g G,h HH,j JH,k K,l L,m M,n N,p P,q K,r R,s S,t T,v V,w W,z Z'.split(',').forEach(x=>RU.push([x[0],x.slice(2)]));
+function g2p(w){w=w.replace(/([aiou])([^aeiouy])e$/,(m,v,c)=>v.toUpperCase()+c);if(/[aeiouy].*[^aeiou]e$/.test(w))w=w.slice(0,-1);const o=[];
+ for(let i=0;i<w.length;){if(i==0&&w[0]=='y'){o.push('Y');i++;continue}const r=RU.find(r=>w.startsWith(r[0],i));if(r){o.push(...r[1].split(' '));i+=r[0].length}else i++}return o}
+function pron(w){const e=LEX[w]||(CMU&&CMU[w]);return e?String(e).split(/\s*;\s*/)[0].split(/\s+/).map(x=>x.replace(/\d/g,'')).filter(x=>V.has(x)||DUR[x]):(guess.add(w),g2p(w))}
+const ON2=new Set('P R,P L,B R,B L,T R,D R,K R,K L,G R,G L,F R,F L,TH R,SH R,K W,S W'.split(',')),ON3=new Set(['S T R','S P R','S K R']);
+function syl(p){const ix=[];p.forEach((x,i)=>V.has(x)&&ix.push(i));if(ix.length<2)return[p];const o=[];let s=0;
+ for(let k=0;k<ix.length-1;k++){const a=ix[k],b=ix[k+1],c=p.slice(a+1,b);let cut;
+  if(!c.length)cut=b;else if(c.length==1)cut=c[0]=='NG'?b:a+1;
+  else if(c.length==2&&c[0]=='S'&&ST.has(c[1]))cut=a+2;else if(c[0]=='NG')cut=a+2;
+  else{let n=1;const j=x=>c.slice(-x).join(' ');if(c.length>=3&&ON3.has(j(3)))n=3;else if(ON2.has(j(2)))n=2;cut=b-n}
+  o.push(p.slice(s,cut));s=cut}o.push(p.slice(s));return o}
+function lyr(){const out=[];for(const t of $('ly').value.match(/\{[^}]*\}|[A-Za-z']+(?:-[A-Za-z']+)*/g)||[]){
+ const sy=t[0]=='{'?t.slice(1,-1).split('.').map(s=>s.trim().split(/\s+/).filter(Boolean).map(x=>x.toUpperCase())).filter(s=>s.length):syl(pron(t.replace(/-/g,'').toLowerCase()));
+ sy.forEach((p,i)=>out.push({ph:p,w:i==0}))}return out}
+function parts(p){const a=p.split(/\s+/).filter(Boolean);let v=a.findIndex(x=>V.has(x));if(v<0)v=0;return{on:a.slice(0,v),v:a[v]||'AA',co:a.slice(v+1)}}
+
+// piano roll
+const rng=()=>{const a=notes.flatMap(n=>[n.m,n.m2??n.m]);return a.length?[Math.floor(Math.min(...a))-3,Math.ceil(Math.max(...a))+3]:[48,84]};
+function draw(){
+ if(!cv.clientWidth)return;const d=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(cv.width!=W*d||cv.height!=H*d){cv.width=W*d;cv.height=H*d}
+ cx.setTransform(d,0,0,d,0,0);cx.clearRect(0,0,W,H);const[lo,hi]=rng(),WH=H-56,rh=WH/(hi-lo+1),X=t=>(t-view.t)*view.pps,Y=m=>WH-(m-lo+.5)*rh;cx.font='10px sans-serif';
+ for(let k=lo;k<=hi;k++){const y=WH-(k-lo+1)*rh;cx.fillStyle=[1,3,6,8,10].includes((k%12+12)%12)?'#10101a':'#171724';cx.fillRect(0,y,W,rh);if((k%12+12)%12==0){cx.fillStyle='#667';cx.fillText(nm(k),2,y+rh-2)}}
+ if(A){cx.fillStyle='#666';for(let i=0;i<A.N;i++){const v=A.m[i];if(v!=v)continue;const x=X(i*A.dt+A.off);if(x>=0&&x<W)cx.fillRect(x,Y(v)-1,2,2)}
+  cx.fillStyle='#4b5d8a';for(let x=0;x<W;x+=2){const i=Math.round((view.t+x/view.pps-A.off)/A.dt),a=Math.min(1,A.r[i]/A.rm)||0;cx.fillRect(x,H-28-a*26,1.5,a*52)}}
+ notes.forEach((n,i)=>{const x=X(n.t0),w=Math.max(2,(n.t1-n.t0)*view.pps),y=Y(n.m);cx.fillStyle=i==sel?'#ddd6fe':'#7c3aed';cx.fillRect(x,y-rh*.45,w,rh*.9);
+  if(n.m2!=null){cx.strokeStyle='#fbbf24';cx.lineWidth=2;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+w,Y(n.m2));cx.stroke()}
+  cx.save();cx.beginPath();cx.rect(x,y-rh,w,rh*2);cx.clip();cx.fillStyle=i==sel?'#111':'#fff';cx.fillText((n.ph||'')+(n.vc?' ~':''),x+3,y+3);cx.restore()});
+ cx.fillStyle='#f472b6';cx.fillRect(X(now()),0,1.5,H)}
+const geo=e=>{const R=cv.getBoundingClientRect(),[lo,hi]=rng(),rh=(cv.clientHeight-56)/(hi-lo+1);return{x:e.clientX-R.left,y:e.clientY-R.top,rh,lo,Y:m=>cv.clientHeight-56-(m-lo+.5)*rh}};
+let drag=null;
+cv.onpointerdown=e=>{const q=geo(e),t=view.t+q.x/view.pps,sx=n=>(n-view.t)*view.pps;
+ const i=notes.findIndex(n=>q.x>=sx(n.t0)-3&&q.x<=sx(n.t1)+3&&Math.abs(q.y-q.Y(n.m))<q.rh);sel=i;insp();
+ if(i<0)au.currentTime=Math.max(0,t);else{const n=notes[i];drag={i,x:q.x,y:q.y,o:{...n},rh:q.rh,mode:Math.abs(q.x-sx(n.t0))<6?'l':Math.abs(q.x-sx(n.t1))<6?'r':'m'};cv.setPointerCapture(e.pointerId)}draw()};
+cv.onpointermove=e=>{if(!drag)return;const q=geo(e),dx=(q.x-drag.x)/view.pps,n=notes[drag.i],o=drag.o;
+ if(drag.mode=='l')n.t0=Math.min(o.t0+dx,n.t1-.03);else if(drag.mode=='r')n.t1=Math.max(o.t1+dx,n.t0+.03);
+ else{n.t0=o.t0+dx;n.t1=o.t1+dx;n.m=Math.round(o.m)+Math.round(-(q.y-drag.y)/drag.rh);if(o.m2!=null)n.m2=o.m2+(n.m-o.m)}draw()};
+cv.onpointerup=()=>{if(drag){drag=null;fin()}};
+cv.onwheel=e=>{e.preventDefault();if(e.shiftKey)view.t=Math.max(0,view.t+(e.deltaY||e.deltaX)/view.pps*1.5);
+ else{const x=e.clientX-cv.getBoundingClientRect().left,tm=view.t+x/view.pps;view.pps=Math.min(2000,Math.max(8,view.pps*(e.deltaY<0?1.15:1/1.15)));view.t=Math.max(0,tm-x/view.pps)}draw()};
+function split(i,t){const n=notes[i],q=parts(n.ph||'AA'),b={...n,t0:t,m:n.m2??n.m,m2:null,art:1,ph:[q.v,...q.co].join(' ')};n.t1=t;n.m2=null;n.ph=[...q.on,q.v].join(' ');notes.splice(i+1,0,b)}
+cv.ondblclick=e=>{const q=geo(e),t=view.t+q.x/view.pps;
+ if(sel>=0&&t>notes[sel].t0+.03&&t<notes[sel].t1-.03)split(sel,t);
+ else{const m=Math.round(q.lo+(cv.clientHeight-56-q.y)/q.rh-.5);notes.push({t0:t,t1:t+.3,m,m2:null,vc:0,vr:5,ph:'AA'});notes.sort((a,b)=>a.t0-b.t0);sel=notes.findIndex(n=>n.t0==t)}fin()};
+document.onkeydown=e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return;if((e.ctrlKey||e.metaKey)&&e.key=='z'){e.preventDefault();undo();return}const n=notes[sel];
+ if(e.code=='Space'){e.preventDefault();au.src?(au.paused?au.play():au.pause()):$('pv').click();return}
+ if(n&&(e.key=='Delete'||e.key=='Backspace')){notes.splice(sel,1);sel=-1}
+ else if(n&&e.key=='s'&&now()>n.t0&&now()<n.t1)split(sel,now());
+ else if(n&&e.key=='j'&&notes[sel+1]){const b=notes[sel+1],p=parts(n.ph||'AA'),q=parts(b.ph||'AA');n.t1=b.t1;if(Math.abs(b.m-n.m)>.5||b.m2!=null)n.m2=b.m2??b.m;n.ph=[...p.on,p.v,...q.co].join(' ');notes.splice(sel+1,1)}
+ else return;fin()};
+function insp(){const n=notes[sel],ids=['iph','ipt','isl','ivc','ivr'];ids.forEach(k=>$(k).disabled=!n);if(!n)return;
+ $('iph').value=n.ph;$('ipt').value=nm(n.m);$('isl').value=n.m2==null?'':nm(n.m2);$('ivc').value=Math.round(n.vc);$('ivr').value=n.vr}
+['iph','ipt','isl','ivc','ivr'].forEach(k=>$(k).onchange=()=>{const n=notes[sel];if(!n)return;n.ph=$('iph').value.toUpperCase().trim();n.m=parseNote($('ipt').value)??n.m;n.m2=parseNote($('isl').value);n.vc=+$('ivc').value||0;n.vr=+$('ivr').value||5;fin()});
+au.onplay=()=>{(function f(){const W=cv.clientWidth/view.pps;if(au.currentTime>view.t+W*.95||au.currentTime<view.t)view.t=Math.max(0,au.currentTime-W*.05);draw();if(!au.paused)requestAnimationFrame(f)})()};
+au.onseeked=draw;addEventListener('resize',draw);
+
+// KlattSch text
+function buildTrack(notes,org){const K=Math.max(.05,+$('sp').value||1);
+ const tr=+$('tr').value||0,ex=$('ex').checked,tm=$('tm').checked,dd=l=>l.map(d1);
+ const L=[...notes].sort((a,b)=>a.t0-b.t0);if(!L.length)return''
+ const P=L.map(n=>{const q=parts(n.ph||'AA'),on=q.on;let oi=0;while(oi<on.length&&UV.has(on[oi]))oi++;let ci=q.co.findIndex(x=>UV.has(x));if(ci<0)ci=q.co.length;
+  return{n,t0:n.t0*1000*K,t1:n.t1*1000*K,v:q.v,oO:on.slice(0,oi),oI:on.slice(oi),cI:q.co.slice(0,ci),cO:q.co.slice(ci),dO:dd(on.slice(0,oi)),dC:dd(q.co.slice(ci))}});
+ P.forEach(p=>{const d=p.t1-p.t0,a=sum(p.dO),c=sum(p.dC);if(a>.3*d)p.dO=p.dO.map(x=>x*.3*d/a);if(c>.3*d)p.dC=p.dC.map(x=>x*.3*d/c)});
+ for(let k=0;k+1<P.length;k++){const a=P[k],b=P[k+1],g=b.t0-a.t1,c=sum(a.dC)+sum(b.dO);if(c>g){const bw=Math.min(c-g,.4*(a.t1-a.t0));a.t1-=bw;const f=Math.max(0,g+bw)/c;a.dC=a.dC.map(x=>Math.max(25,x*f));b.dO=b.dO.map(x=>Math.max(25,x*f))}}
+ const ev=[];let T=org,ps='',vs='',pre=null;
+ const add=(c,ms,sx)=>{ev.push({c:c+(sx||''),ms,pre});pre=null;T+=ms};
+ P.forEach((p,pi)=>{const n=p.n,t0=p.t0,t1=p.t1,m=n.m+tr;let dO=p.dO;const so=sum(dO),st0=t0-so;
+  if(st0>T+25){ev.push({ms:st0-T,pause:1});T=st0}else if(st0>T){if(ev.length)ev[ev.length-1].ms+=st0-T;T=st0}
+  else if(st0<T&&so){const f=Math.max(0,t0-T)/so;dO=dO.map(x=>Math.max(25,x*f))}
+  const pt=ex?'b'+hz(m).toFixed(1):'b'+nm(m),vt=vtok(n,m);
+  pre=[];if(pt!=ps){pre.push(pt);ps=pt}if(vt!=vs){pre.push(vt);vs=vt}
+  p.oO.forEach((c,i)=>add(c,dO[i]));
+  if(VO.ra>0&&pi&&!n.cont&&!p.oO.length&&!p.oI.length&&p.t0-P[pi-1].t1<=25&&!P[pi-1].cO.length&&T>=p.t0-25){ev.push({ms:VO.ra,pause:1});T+=VO.ra}
+  let dI=p.oI.map(x=>d1(x)*.8),dC=p.cI.map(x=>d1(x)*.8);const tot=Math.max(t1-T,60);let ins=sum(dI)+sum(dC);
+  if(ins>tot*.5){const f=tot*.5/ins;dI=dI.map(x=>x*f);dC=dC.map(x=>x*f);ins=tot*.5}
+  p.oI.forEach((c,i)=>add(c,dI[i]));
+  const sl=n.m2!=null?hz(n.m2+tr)-hz(m):0;const vd=tot-ins,vf=Math.min(1,PF[p.v]||1),pcv=$('pc').checked&&n.pb&&!DIPH.has(p.v)&&vd*vf>80;
+  if(pcv){const dv=vd*vf,N=Math.max(2,Math.round(dv/40)),t00=(T-p.t0)/K;let lp='';for(let i=0;i<N;i++){const c=pbAt(n.pb,t00+((i+.5)*dv/N)/K),pt2='b'+hz(m+c/100).toFixed(1);pre=pre||[];if(pt2!=lp){pre.push(pt2);lp=pt2}add(p.v,dv/N)}ps=lp}
+  else add(p.v,vd*vf,sl?`(${sl>0?'+':''}${sl.toFixed(0)})`:'');if(vf<1){ev.push({ms:vd*(1-vf),pause:1});T+=vd*(1-vf)}
+  p.cI.forEach((c,i)=>add(c,dC[i]));p.cO.forEach((c,i)=>add(c,p.dC[i]))});
+ const o=[];let cum=0,pr=0,lr=-1;
+ for(const e of ev){cum+=e.ms;const r=Math.round(cum)-pr;pr+=r;if(e.pre)o.push(...e.pre);
+  if(e.pause){if(r>0)o.push('p'+r);if(r>=350)o.push('\n')}else{if(r!=lr){o.push('r'+r);lr=r}o.push(e.c)}}
+ return o.join(' ').replace(/ ?\n ?/g,'\n').trim()}
+function snap(){const n=JSON.stringify(TR);if(curS&&n!=curS){hist.push(curS);if(hist.length>60)hist.shift()}curS=n}
+function undo(){if(!hist.length)return st('Nothing to undo.');curS=hist.pop();TR=JSON.parse(curS);notes=TR[+$('trk').value||0]||[];sel=-1;build();draw();insp();st('Undone.')}
+function fin(msg){snap();build();draw();insp();if(msg)st(msg)}
+
+// project parsing
+let tempos=[{tick:0,bpm:120}],res=480,TR=[],jp=false,VD=[],keep=[],RAW=null,PF={},CF=1,OV={},guess=new Set(),hist=[],curS='',pctx=null,psrc=null,pt0=0,lastOrg=0,lastK=1;
+const now=()=>psrc?((pctx.currentTime-pt0)*1000+lastOrg)/1000/lastK:au.currentTime||0;
+const DIPH=new Set(['AY','AW','OY','EY','OW']),pbAt=(P,x)=>{if(x<=P[0][0])return P[0][1];for(let i=1;i<P.length;i++)if(x<=P[i][0])return P[i-1][1]+(P[i][1]-P[i-1][1])*(x-P[i-1][0])/((P[i][0]-P[i-1][0])||1);return P[P.length-1][1]};
+const d1=c=>(DUR[c]||60)*(PF[c]||1)*CF;
+const t2s=k=>{let s=0,p=0,b=tempos[0].bpm;for(const t of tempos){if(t.tick>=k)break;s+=(t.tick-p)/res*60/b;p=t.tick;b=t.bpm}return s+(k-p)/res*60/b};
+function parseUST(txt){let sec=null,S={},N=[];
+ for(const l of txt.split(/\r?\n/)){const m=/^\[#(\w+)\]/.exec(l);if(m){sec={};if(/^\d+$/.test(m[1]))N.push(sec);else if(m[1]=='SETTING')S=sec;continue}const k=/^([^=]+)=(.*)$/.exec(l);if(k&&sec)sec[k[1].trim()]=k[2].trim()}
+ let tick=0,bpm=+S.Tempo||120;const tp=[{tick:0,bpm}],out=[];
+ for(const n of N){if(+n.Tempo>0&&+n.Tempo!=bpm){bpm=+n.Tempo;tp.push({tick,bpm})}
+  const dur=+n.Length||0,r={tick,dur,tone:+n.NoteNum,lyric:n.Lyric||'R',vc:0,vr:5,sl:0},v=(n.VBR||'').split(',').map(Number);
+  if(v.length>=3&&v[0]>0&&v[1]>0&&v[2]>0){r.vc=v[2];r.vr=1000/v[1]}
+  const p=(n.Pitches||'').split(',').map(Number);if(p.length>4&&Math.abs(p[p.length-1])>=100)r.sl=p[p.length-1];
+  if(n.PBW){const w=n.PBW.split(',').map(Number),y=(n.PBY||'').split(',').map(Number),q=(n.PBS||'0').split(';'),pb=[[+q[0]||0,(+q[1]||0)*10]];let x=pb[0][0];w.forEach((d,i)=>{x+=d||0;pb.push([x,(y[i]||0)*10])});if(pb.some(z=>Math.abs(z[1])>=15))r.pb=pb}
+  out.push(r);tick+=dur}
+ return{tracks:[out],tempos:fixTp(tp,0),found:+S.Tempo>0,res:480}}
+function parseUSTX(txt){let tk=[],tb=0,rs=480,tp=[],parts=[],part=null,note=null,sect='',sub='';
+ for(const l of txt.split(/\r?\n/)){const s=l.trim();if(!s||s[0]=='#')continue;const ind=l.search(/\S/);let m;
+  if(ind==0&&s[0]!='-'){const k=s.split(':');sect=k[0];sub='';if(sect=='resolution')rs=+k[1]||480;if(sect=='bpm')tb=+k[1]||0;continue}
+  if(sect=='tracks'){if(/^-\s+singer:/.test(s))tk.push({});const q=/^(?:-\s+)?(singer|track_name|mute):\s*(.*)$/.exec(s);if(q&&tk.length)tk[tk.length-1][q[1]]=q[2].replace(/^['"]|['"]$/g,'');continue}
+  if(sect=='tempos'){const a=/position:\s*(-?\d+)/.exec(s),b=/bpm:\s*['"]?([\d.]+)/.exec(s);if(a)tp.push({tick:Math.max(0,+a[1]),bpm:b?+b[1]:0});else if(b&&tp.length)tp[tp.length-1].bpm=+b[1];continue}
+  if(sect!='voice_parts')continue;let t=s;
+  if(ind==0&&s[0]=='-'){part={pos:0,track:0,notes:[]};parts.push(part);sub='';note=null;t=s.replace(/^-\s+/,'')}
+  if(!part)continue;
+  if(/^notes:/.test(t)){sub='notes';continue}
+  if(sub!='notes'){if(m=/^position:\s*(-?\d+)/.exec(t))part.pos=+m[1];else if(m=/^track_no:\s*(\d+)/.exec(t))part.track=+m[1];continue}
+  if(m=/^-\s+position:\s*(-?\d+)/.exec(s)){note={tick:part.pos+ +m[1],dur:0,tone:60,lyric:'a',vc:0,vr:5,sl:0,pts:[]};part.notes.push(note);continue}
+  if(!note)continue;
+  if(m=/^duration:\s*(\d+)/.exec(s))note.dur=+m[1];else if(m=/^tone:\s*(\d+)/.exec(s))note.tone=+m[1];
+  else if(m=/^lyric:\s*(.*)$/.exec(s))note.lyric=m[1].trim().replace(/^(['"])(.*)\1$/,'$2');
+  else if(m=/\{\s*x:\s*(-?[\d.]+)\s*,\s*y:\s*(-?[\d.]+)/.exec(s))note.pts.push([+m[1],+m[2]]);
+  else if(m=/^period:\s*([\d.]+)/.exec(s))note.per=+m[1];else if(m=/^depth:\s*([\d.]+)/.exec(s))note.dep=+m[1];else if(m=/^length:\s*([\d.]+)/.exec(s))note.vl=+m[1]}
+ const tr={};for(const p of parts)for(const n of p.notes){if(n.dep>0&&n.per>0&&n.vl>0){n.vc=n.dep;n.vr=1000/n.per}if(n.pts.some(q=>Math.abs(q[1])>=1.5))n.pb=n.pts.map(q=>[q[0],q[1]*10]);(tr[p.track]=tr[p.track]||[]).push(n)}
+ const ks=Object.keys(tr).sort((a,b)=>a-b);return{tracks:ks.map(k=>tr[k]),ids:ks,meta:tk,tempos:fixTp(tp,tb),found:tp.some(t=>t.bpm>0)||tb>0,res:rs}}
+function fixTp(tp,tb){tp=tp.filter(t=>t.bpm>0).sort((a,b)=>a.tick-b.tick);if(!tp.length)tp=[{tick:0,bpm:tb||120}];if(tp[0].tick>0)tp.unshift({tick:0,bpm:tp[0].bpm});return tp}
+
+function parseSVP(txt){const j=JSON.parse(txt.replace(/^\uFEFF/,'').replace(/\0+$/,'')),tp=(j.time&&j.time.tempo||[]).map(t=>({tick:t.position,bpm:t.bpm})),lib={};
+ (j.library||[]).forEach(g=>lib[g.uuid]=g);const tracks=[];
+ (j.tracks||[]).forEach(t=>{const out=[],add=(g,off,po)=>{const pt=g&&g.parameters&&g.parameters.pitchDelta&&g.parameters.pitchDelta.points,c=pt&&pt.length>=4?pt.map((v,i)=>i%2?null:[v+off,pt[i+1]]).filter(Boolean):null;((g&&g.notes)||[]).forEach(n=>out.push({tick:n.onset+off,dur:n.duration,tone:n.pitch+po,lyric:n.lyrics||'',ph:n.phonemes||'',vc:0,vr:5,sl:0,pdc:c}))};
+  add(t.mainGroup,(t.mainRef&&t.mainRef.blickOffset)||0,(t.mainRef&&t.mainRef.pitchOffset)||0);
+  (t.groups||[]).forEach(r=>add(lib[r.groupID],r.blickOffset||0,r.pitchOffset||0));tracks.push(out)});
+ return{tracks,ids:[],meta:[],tempos:fixTp(tp,0),found:tp.some(t=>t.bpm>0),res:705600000}}
+const SVM={ax:'AH',ix:'IH',axr:'ER',dx:'D',tq:'T',el:'L',em:'M',en:'N'};
+function svph(s){if(!s)return null;const a=s.trim().split(/\s+/).filter(Boolean).map(x=>SVM[x.toLowerCase()]||x.toUpperCase());if(!a.length||!a.every(x=>V.has(x)||DUR[x]))return null;if(a.some(x=>x.length==1&&'AIUEO'.includes(x)))jp=true;return a}
+
+// lyrics -> phonemes
+const H='あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんがぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ',
+ RM='a i u e o ka ki ku ke ko sa shi su se so ta chi tsu te to na ni nu ne no ha hi fu he ho ma mi mu me mo ya yu yo ra ri ru re ro wa o n ga gi gu ge go za ji zu ze zo da ji zu de do ba bi bu be bo pa pi pu pe po'.split(' '),
+ JC={k:'K',g:'G',s:'S',sh:'SH',z:'Z',j:'JH',t:'T',ch:'CH',ts:'T S',d:'D',n:'N',h:'HH',f:'F',b:'B',p:'P',m:'M',y:'Y',r:'DX',w:'W',ny:'N Y',ky:'K Y',gy:'G Y',ry:'DX Y',hy:'HH Y',by:'B Y',py:'P Y',my:'M Y'},JV={a:'A',i:'I',u:'U',e:'E',o:'O'};
+function kana2r(s){const o=[];for(let ch of s){const c=ch.charCodeAt(0);if(c>=0x30a1&&c<=0x30f6)ch=String.fromCharCode(c-0x60);const k=H.indexOf(ch);
+ if(k>=0)o.push(RM[k]);else if('ゃゅょ'.includes(ch)&&o.length){const p=o.pop(),v={'ゃ':'a','ゅ':'u','ょ':'o'}[ch],b=p.slice(0,-1);o.push(/(sh|ch|j)$/.test(b)?b+v:b+'y'+v)}}return o}
+function ly2syl(t){let mor=null;
+ if(/[\u3040-\u30ff]/.test(t))mor=kana2r(t);else if($('lg').value=='ja'&&/^[a-zA-Z]+$/.test(t))mor=t.toLowerCase().match(/(?:sh|ch|ts|ny|ky|gy|ry|hy|by|py|my|[kgsztdnhbpmyrwjf])?[aiueo]|n/g);
+ if(mor&&mor.length){jp=true;return mor.map(m=>m=='n'?['N']:[...(JC[m.slice(0,-1)]||'').split(' ').filter(Boolean),JV[m.slice(-1)]])}
+ const w=t.toLowerCase().replace(/[^a-z']/g,'');return w?syl(OV[w]||pron(w)):[]}
+function convert(list){const out=[];let last=false;
+ for(const n of list){const G=res*4/(+$('gr').value||0),sn=x=>isFinite(G)?Math.round(x/G)*G:x;let k0=sn(n.tick),k1=sn(n.tick+n.dur);if(isFinite(G)&&k1<=k0)k1=k0+G;const a=t2s(k0),b=t2s(k1);if(!(b>a))continue;
+  const px=svph(n.ph),tok=(n.lyric||'').trim().split(/\s+/).pop()||'';if((!tok&&!px)||(/^[Rr]$/.test(tok)&&!px)){last=false;continue}
+  let sl=n.sl||0;if(n.pts&&n.pts.length>1){const ms=(b-a)*1000,P=n.pts.sort((x,y)=>x[0]-y[0]),ev=x=>{if(x<=P[0][0])return P[0][1];for(let i=1;i<P.length;i++)if(x<=P[i][0])return P[i-1][1]+(P[i][1]-P[i-1][1])*(x-P[i-1][0])/(P[i][0]-P[i-1][0]||1);return P[P.length-1][1]},d=(ev(ms)-ev(0))*10;if(Math.abs(d)>=100)sl=d}
+  let pb=n.pb||null;if(!pb&&n.pdc){const ms=(b-a)*1000,N=Math.max(2,Math.ceil(ms/30)),c=n.pdc;pb=[];for(let k=0;k<=N;k++){const tk=n.tick+n.dur*k/N;let y=c[0][1];if(tk>=c[c.length-1][0])y=c[c.length-1][1];else if(tk>c[0][0])for(let i=1;i<c.length;i++)if(tk<=c[i][0]){y=c[i-1][1]+(c[i][1]-c[i-1][1])*(tk-c[i-1][0])/((c[i][0]-c[i-1][0])||1);break}pb.push([ms*k/N,y])}if(!pb.some(z=>Math.abs(z[1])>=15))pb=null}
+  const base={t0:a,t1:b,m:n.tone,m2:sl?n.tone+sl/100:null,vc:Math.round(n.vc||0),vr:+(n.vr||5).toFixed(1),art:1,pb};
+  if(/^(\+[~*\d]*|-|ー)$/.test(tok)){if(last)out.push({...base,cont:true,ph:''});continue}
+  const sy=px?[px]:ly2syl(tok);if(!sy.length){last=false;continue}
+  sy.forEach((p,i)=>out.push({...base,t0:a+(b-a)*i/sy.length,t1:a+(b-a)*(i+1)/sy.length,ph:p.join(' '),m2:sy.length>1?null:base.m2,pb:sy.length>1?null:pb}));last=true}
+ for(let i=0;i<out.length;i++){if(out[i].cont)continue;let j=i+1;while(j<out.length&&out[j].cont)j++;if(j==i+1)continue;const q=parts(out[i].ph),e=j-1;
+  out[i].ph=[...q.on,q.v].join(' ');for(let k=i+1;k<=e;k++)out[k].ph=k==e?[q.v,...q.co].join(' '):q.v;i=e}
+ return out}
+function judge(list,meta){const L=[...list].sort((a,b)=>a.tick-b.tick).filter(n=>!/^\s*[Rr]?\s*$/.test(n.lyric||'')),n=L.length;
+ if(meta&&/^true$/i.test(meta.mute||''))return{ok:false,why:'muted'};
+ if(meta&&meta.singer!==undefined&&/^(|null|~)$/i.test(meta.singer.trim()))return{ok:false,why:'no singer (instrument track)'};
+ if(!n)return{ok:false,why:'no lyrics'};
+ let ov=0,end=-1;for(const x of L){if(x.tick<end-1)ov++;end=Math.max(end,x.tick+x.dur)}
+ if(ov/n>.15)return{ok:false,why:'overlapping notes (chords)'};
+ const w=L.map(x=>(x.lyric.trim().split(/\s+/).pop()||'').toLowerCase()),u=new Set(w).size;
+ if(n>=6&&w.filter(x=>x=='a').length/n>.9)return{ok:false,why:'only default “a” lyrics'};
+ if(n>=12&&u/n<.08)return{ok:false,why:'one repeated lyric'};
+ if(n>=4&&w.filter(x=>/^[a-g][#b]?\d$/.test(x)).length/n>.5)return{ok:false,why:'note-name lyrics'};
+ return{ok:true,why:''}}
+function setKeep(){const a=$('av').checked;keep=VD.map(v=>!a||v.ok);const none=!keep.some(Boolean);if(none)keep=keep.map(()=>true);
+ $('tl').innerHTML=TR.map((t,i)=>`<label style="display:block"><input type="checkbox" data-i="${i}" ${keep[i]?'checked':''}> Track ${i+1} · ${t.length} notes · ${VD[i].ok?'vocal':keep[i]?'kept (looks like: '+VD[i].why+')':'skipped: '+VD[i].why}</label>`).join('')}
+$('tl').onchange=e=>{keep[+e.target.dataset.i]=e.target.checked;fin()};
+$('av').onchange=()=>{setKeep();fin()};
+function build(){CF=Math.max(.2,+$('cf').value||1);PF={};for(const w of $('pf').value.split(/[\s,;]+/)){const m=/^([A-Za-z]+)=([\d.]+)$/.exec(w);if(m&&+m[2]>0)PF[m[1].toUpperCase()]=+m[2]}
+ const tm=$('tm').checked,ne=TR.filter((t,i)=>keep[i]&&t.length);if(!ne.length){$('out').value='';return}
+ const K=Math.max(.05,+$('sp').value||1),lead=t=>{const n=[...t].sort((a,b)=>a.t0-b.t0)[0],q=parts(n.ph||'AA');let c=0;for(const x of q.on){if(!UV.has(x))break;c+=d1(x)}return Math.min(c,.3*(n.t1-n.t0)*1000*K)},org=tm?Math.min(...ne.map(t=>Math.min(...t.map(n=>n.t0))*1000*K-lead(t))):0;
+ lastOrg=org;lastK=K;$('out').value=ne.map((t,i)=>(i?`\n[voice=${i}]\n`:'')+(jp?`[bank=${$('bk').value}] `:'')+voiceHdr()+buildTrack(t,org)).join('')}
+function load(P){RAW=P;if(!P.nog){guess=new Set();readOV()}const ov=+$('bp').value;tempos=ov>0?[{tick:0,bpm:ov}]:P.tempos.length?P.tempos:[{tick:0,bpm:120}];$('bp').placeholder=P.found?String(Math.round(P.tempos[0].bpm*10)/10):'120';res=P.res;jp=false;
+ VD=P.tracks.map((l,i)=>P.nojudge?{ok:true,why:''}:judge(l,(P.meta||[])[(P.ids||[])[i]]));TR=P.tracks.map(l=>convert(l.sort((a,b)=>a.tick-b.tick)));$('trk').innerHTML=TR.map((_,i)=>`<option value="${i}">Track ${i+1}</option>`).join('');
+ setKeep();const f0=Math.max(0,keep.indexOf(true));notes=TR[f0]||[];$('trk').value=f0;sel=-1;const d=notes.length?notes[notes.length-1].t1:10;view={t:Math.max(0,(notes[0]?.t0||0)-.2),pps:Math.max(20,Math.min(300,(cv.clientWidth||900)/Math.min(d,12)))};
+ const bp=tempos.map(t=>Math.round(t.bpm*10)/10),len=Math.max(0,...TR.map(t=>t.length?t[t.length-1].t1:0));$('inf').textContent=(P.found||ov>0?'Tempo '+bp[0]+' BPM'+(bp.length>1?' (+'+(bp.length-1)+' change'+(bp.length>2?'s':'')+')':''):'⚠ No tempo found in the file, assuming 120 BPM — use “Slow down ×” if it sounds wrong')+' · length '+Math.floor(len/60)+':'+String(Math.round(len%60)).padStart(2,'0')+(guess.size?' · ⚠ guessed spelling for: '+[...guess].slice(0,15).join(', ')+(CMU?'':' (dictionary offline)')+' — fix in Custom pronunciations':'');
+ fin(TR.reduce((a,t,i)=>a+(keep[i]?t.length:0),0)+' sung notes in '+keep.filter(Boolean).length+' of '+TR.length+' track(s)'+(jp?' (Japanese bank used)':'')+'.');hist=[]}
+
+// wiring
+async function openFile(f){const buf=await f.arrayBuffer();
+ if(/\.midi?$/i.test(f.name)||new Uint8Array(buf,0,4).join()=='77,84,104,100'){try{openMidi(buf)}catch(err){st('Could not read this MIDI file: '+err.message)}return}
+ MIDI=null;let txt;
+ try{txt=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch{txt=new TextDecoder('shift_jis').decode(buf)}
+ txt=txt.replace(/^\uFEFF/,'');try{load(/\.svp$/i.test(f.name)||/^\s*\{/.test(txt)?parseSVP(txt):/\.ustx$/i.test(f.name)||/^(name|ustx_version|resolution):/m.test(txt)?parseUSTX(txt):parseUST(txt))}catch(err){st('Could not read this file: '+err.message)}}
+$('f').onchange=e=>e.target.files[0]&&openFile(e.target.files[0]);document.ondragover=e=>e.preventDefault();document.ondrop=e=>{e.preventDefault();if(e.dataTransfer.files[0])openFile(e.dataTransfer.files[0])};
+$('trk').onchange=()=>{notes=TR[+$('trk').value]||[];sel=-1;fin()};
+$('un').onclick=undo;$('oc').onclick=()=>{const a=TR.flatMap((t,i)=>keep[i]?t.map(n=>n.m):[]).sort((x,y)=>x-y);if(!a.length)return;$('tr').value=12*Math.round((57-a[a.length>>1])/12);build()};
+$('ov').onchange=()=>RAW&&load(RAW);$('bk').onchange=build;['lg','bp','gr'].forEach(k=>$(k).onchange=()=>RAW&&load(RAW));
+$('ra').onchange=e=>{if(e.target.files[0])au.src=URL.createObjectURL(e.target.files[0])};
+['tr','ex','tm','sp','cf','pf','fk','fkv','pc'].forEach(k=>$(k).oninput=build);
+$('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('out').value);st('Copied.')}catch{$('out').select();st('Press Ctrl+C to copy.')}};
+$('sv').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('out').value],{type:'text/plain'}));a.download='klattsch-singing.txt';a.click()};
+function renderText(txt){const c=KS.compileString(txt),sr=32000,vs=c.voices||[c];let mix=null;
+ for(const v of vs){const b=KS.renderToBuffer({sampleRate:sr,schedule:v.schedule,totalMs:v.totalMs});if(!mix)mix=b;else{if(b.length>mix.length){const m=new Float32Array(b.length);m.set(mix);mix=m}for(let i=0;i<b.length;i++)mix[i]+=b[i]*.7}}return{buf:finish(mix,sr),sr,warn:c.warnings}}
+function tick(){const W=cv.clientWidth/view.pps,t=now();if(t>view.t+W*.95||t<view.t)view.t=Math.max(0,t-W*.05);draw();if(psrc)requestAnimationFrame(tick)}
+$('pv').onclick=()=>{if(psrc){psrc.stop();return}st('Rendering…');setTimeout(()=>{try{const{buf,sr,warn}=renderText($('out').value);if(!buf)return st('Nothing to play.');pctx=pctx||new AudioContext();const ab=pctx.createBuffer(1,buf.length,sr);ab.copyToChannel(buf,0);
+ const src=pctx.createBufferSource();src.buffer=ab;src.connect(pctx.destination);src.onended=()=>{psrc=null;$('pv').textContent='▶ Preview';draw()};psrc=src;pt0=pctx.currentTime;src.start();$('pv').textContent='■ Stop';st(warn.length?'Playing (engine warnings: '+warn.slice(0,3).join('; ')+')':'Playing preview');tick()}catch(e){st('Preview failed: '+e.message)}},20)};
+$('wv').onclick=()=>{try{const{buf,sr}=renderText($('out').value),w=KS.encodeWav(buf,sr),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([w.bytes||w],{type:'audio/wav'}));a.download='klattsch-singing.wav';a.click()}catch(e){st('WAV export failed: '+e.message)}};
+insp();draw();
+
+// MIDI import: pick an instrument, reduce it to a melody, put lyrics on the notes
+let MIDI=null;
+const FAM='Piano,Chromatic percussion,Organ,Guitar,Bass,Strings,Ensemble,Brass,Reed,Pipe,Synth lead,Synth pad,Synth effects,Ethnic,Percussive,Sound effects'.split(',');
+function readOV(){OV={};for(const l of $('ov').value.split(/\n/)){const m=/^\s*([A-Za-z']+)\s*=\s*(.+)$/.exec(l);if(m)OV[m[1].toLowerCase()]=m[2].toUpperCase().split(/[\s.]+/).filter(x=>V.has(x)||DUR[x])}}
+function parseMIDI(d){
+ let p=0;const u32=()=>(d[p++]*16777216)+(d[p++]<<16|d[p++]<<8|d[p++]),u16=()=>d[p++]<<8|d[p++],str=n=>{let s='';for(let i=0;i<n;i++)s+=String.fromCharCode(d[p+i]);p+=n;return s};
+ if(str(4)!='MThd')throw Error('not a MIDI file');const hl=u32();u16();const nt=u16(),div=u16();p+=hl-6;
+ if(div&0x8000)throw Error('SMPTE-timed MIDI is not supported');
+ const tempos=[],lyr=[],inst={},prog={};
+ for(let t=0;t<nt&&p<d.length;t++){
+  if(str(4)!='MTrk')break;const len=u32(),end=p+len,on={};let tick=0,run=0,name='';
+  const vlq=()=>{let v=0,b;do{b=d[p++];v=v*128+(b&127)}while(b&128&&p<d.length);return v};
+  while(p<end){tick+=vlq();let s=d[p];if(s<128)s=run;else p++;
+   if(s==0xFF){const ty=d[p++],l=vlq(),a=p;p+=l;if(ty==0x51&&l==3)tempos.push({tick,bpm:60000000/(d[a]<<16|d[a+1]<<8|d[a+2])});else if(ty==3&&!name)name=String.fromCharCode(...d.slice(a,a+l)).trim();else if(ty==5||ty==1){const x=String.fromCharCode(...d.slice(a,a+l));if(ty==5||/^[\\\/]/.test(x))if(x[0]!='@')lyr.push(x)}}
+   else if(s==0xF0||s==0xF7)p+=vlq();
+   else{run=s;const c=s&15,k=s>>4,a=d[p++],b=(k==12||k==13)?0:d[p++];
+    if(k==12)prog[c]=a;
+    else if(k==9&&b>0)(on[c+':'+a]=on[c+':'+a]||[]).push(tick);
+    else if(k==8||k==9){const q=on[c+':'+a];if(q&&q.length){const t0=q.shift(),key=t+':'+c,I=inst[key]=inst[key]||{track:t,ch:c,name,prog:prog[c]||0,notes:[]};I.notes.push({tick:t0,dur:Math.max(1,tick-t0),tone:a,lyric:'',ph:'',vc:0,vr:5,sl:0})}}}}
+  p=end}
+ const list=Object.values(inst).sort((a,b)=>a.track-b.track||a.ch-b.ch).filter(q=>q.notes.length);
+ list.forEach(q=>{const ts=q.notes.map(n=>n.tone);q.label=`${q.name||'Track '+(q.track+1)} · ch ${q.ch+1} · ${q.ch==9?'DRUMS':FAM[q.prog>>3]} · ${q.notes.length} notes · ${nm(Math.min(...ts))}–${nm(Math.max(...ts))}`});
+ return{inst:list,tempos,res:div,lyr:lyr.join('').replace(/[\\\/]+/g,'\n').trim()}}
+function mono(L,mode){L.sort((a,b)=>a.tick-b.tick||(mode=='lo'?a.tone-b.tone:b.tone-a.tone));
+ const out=[],tol=Math.max(1,Math.round(MIDI.res/24));let cur=null;
+ for(const n of L){if(!cur){cur=n;continue}
+  if(n.tick<cur.tick+cur.dur){if(n.tick-cur.tick<=tol){cur.dur=Math.max(cur.dur,n.dur);continue}cur.dur=n.tick-cur.tick}
+  out.push(cur);cur=n}
+ if(cur)out.push(cur);return out.filter(n=>n.dur>0)}
+function lyrTokens(txt){const out=[];
+ for(const it of txt.match(/\{[^}]*\}|\S+/g)||[]){
+  if(it=='_'||it=='-'||it=='~'){out.push({cont:1});continue}
+  if(it=='*'||it=='.'){out.push({rest:1});continue}
+  if(it[0]=='{'){const ph=it.slice(1,-1).trim().toUpperCase().split(/[\s.]+/).filter(x=>V.has(x)||DUR[x]);if(ph.length)out.push({ph});continue}
+  if(/[\u3040-\u30ff]/.test(it)||($('lg').value=='ja'&&/^[a-zA-Z]+$/.test(it))){ly2syl(it).forEach(ph=>out.push({ph}));continue}
+  const fr=it.split('-').filter(Boolean),w=it.toLowerCase().replace(/[^a-z']/g,'');if(!w)continue;
+  const auto=syl(OV[w]||pron(w));
+  if(fr.length>1&&fr.length!=auto.length)fr.forEach(f=>{const q=f.toLowerCase().replace(/[^a-z']/g,'');if(q)out.push({ph:OV[q]||pron(q)})});
+  else auto.forEach(ph=>out.push({ph}))}
+ return out}
+function applyLyrics(list,txt,loop){const T=lyrTokens(txt);let k=0;
+ list.forEach(n=>{if(!T.length){n.lyric='la';return}
+  if(k>=T.length){if(loop)k=0;else{n.lyric='R';return}}
+  const t=T[k++];if(t.cont)n.lyric='+';else if(t.rest)n.lyric='R';else{n.lyric=t.ph.join(' ');n.ph=n.lyric}});
+ return{tokens:T.length,left:loop?0:Math.max(0,T.length-k)}}
+function openMidi(buf){MIDI=parseMIDI(new Uint8Array(buf));if(!MIDI.inst.length)throw Error('no notes found');
+ $('mw').style.display='block';$('mi').innerHTML=MIDI.inst.map((q,i)=>`<option value="${i}">${q.label}</option>`).join('');
+ $('mi').value=String(Math.max(0,MIDI.inst.findIndex(q=>q.ch!=9)));
+ if(!$('ml').value.trim()&&MIDI.lyr)$('ml').value=MIDI.lyr;loadMidi()}
+function loadMidi(){if(!MIDI)return;guess=new Set();readOV();jp=false;
+ const q=MIDI.inst[+$('mi').value||0],list=mono(q.notes.map(n=>({...n})),$('mm').value),r=applyLyrics(list,$('ml').value,$('mf').checked);
+ load({tracks:[list],tempos:MIDI.tempos,res:MIDI.res,found:MIDI.tempos.length>0,ids:[],meta:[],nog:1,nojudge:1});
+ $('mx').textContent=q.notes.length+' notes → '+list.length+' melody notes · '+r.tokens+' syllables typed'+(r.left>0?' · ⚠ '+r.left+' syllables left over (more syllables than notes)':'')+(r.tokens&&r.tokens<list.length&&!$('mf').checked?' · the remaining notes are silent':'')}
+['mi','mm','mf','lg'].forEach(k=>$(k).onchange=loadMidi);$('ma').onclick=loadMidi;
+$('ov').onchange=()=>MIDI?loadMidi():RAW&&load(RAW);
+$('lg').onchange=()=>MIDI?loadMidi():RAW&&load(RAW);
+
+// Voice settings: the klatts.ch voice panel plus singing extras and presets
+const VS=[['sc','Formant scale (1.0 male · 1.17 female · 1.3 child)',.6,1.6,.01],['vd','Vibrato depth, Hz',0,15,.5],['vr','Vibrato rate, Hz',2,9,.1],['md','Tremolo depth',0,1,.01],['mr','Tremolo rate, Hz',1,40,.5],['hb','Breathiness (h)',0,1,.01],['tl','Spectral tilt (t)',-.9,.9,.01],['ef','Vocal effort (g)',0,1,.01],['vol','Output volume',0,2,.05],
+ ['gl','Portamento ms [GLIDE]',0,200,5],['vdl','Vibrato delay ms [VDELAY]',0,500,10],['sg',"Singer's formant [SING]",0,1,.01],['hf','Upper formants [HF]',0,1,.01],['tu','Formant tuning [TUNE]',0,1,.01],['jt','Jitter % [JIT]',0,3,.05],['dg','Diphthong glide ms [DGL]',0,400,10],
+ ['av','Auto vibrato, cents (notes over 0.5 s)',0,60,1],['rv','Reverb',0,.6,.01],['ra','Re-articulate repeated vowels, ms',0,40,1]];
+const VDEF={sc:1,vd:0,vr:5,md:0,mr:5,hb:0,tl:0,ef:.5,vol:1,gl:70,vdl:220,sg:.35,hf:.5,tu:.5,jt:.25,dg:160,av:20,rv:.15,ra:18};
+const OFF={gl:0,vdl:0,sg:0,hf:0,tu:0,jt:0,av:0,dg:0,rv:0,ra:0};
+const PRE={'Default (male)':{},'Female':{sc:1.17,tu:.6},'Child':{sc:1.3,tl:.2,ef:.55,sg:.2},'Soprano':{sc:1.25,ef:.6,tu:.85,hf:.6,sg:.3,av:25},'Alto':{sc:1.12,tu:.5,av:22},'Tenor':{sc:1.05,sg:.45},'Baritone':{sc:.95,sg:.4,tl:-.05},'Bass':{sc:.85,tl:-.12,ef:.55,sg:.3,tu:.2},
+ 'Choir (airy)':{sc:1.1,hb:.12,md:.04,av:15,rv:.3,jt:.4},'Breathy pop':{sc:1.15,hb:.28,ef:.35,tl:.12,av:15,rv:.2},'Bright pop':{sc:1.12,tl:.25,ef:.7,sg:.5,hf:.7,av:18,rv:.2},'Gritty':{ef:.85,jt:1.5,tl:-.05,hb:.08,av:12},
+ 'Whisper':{hb:.8,ef:.1,sg:0,av:0,jt:0},'Android':{sc:1.05,md:.15,mr:30,ef:.9,tl:.1,jt:0,av:0},'Deep monster':{sc:.7,tl:-.2,ef:.7,jt:1,rv:.1},'Robot':{ef:1,tl:.15,...OFF},'Retro (original klattsch)':{...OFF}};
+const VO={...VDEF};
+$('vs').innerHTML=VS.map(([k,l,a,b,s])=>`<label style="min-width:300px">${l} <input type="range" id="v_${k}" min="${a}" max="${b}" step="${s}" value="${VO[k]}" style="width:120px;vertical-align:middle"> <output id="o_${k}">${VO[k]}</output></label>`).join('');
+$('vp').innerHTML=Object.keys(PRE).map(n=>`<option>${n}</option>`).join('');
+VS.forEach(([k])=>$('v_'+k).oninput=()=>{VO[k]=+$('v_'+k).value;$('o_'+k).textContent=VO[k];build()});
+$('vp').onchange=()=>{Object.assign(VO,VDEF,PRE[$('vp').value]);VS.forEach(([k])=>{$('v_'+k).value=VO[k];$('o_'+k).textContent=VO[k]});build()};
+function voiceHdr(){const o=[],v=VO;if(v.sc!=1)o.push('s'+v.sc);if(v.md>0)o.push('m'+v.md,'n'+v.mr);if(v.hb>0)o.push('h'+v.hb);if(v.tl)o.push('t'+v.tl);if(v.ef!=.5)o.push('g'+v.ef);
+ if($('fk').checked)[['gl','GLIDE'],['vdl','VDELAY'],['sg','SING'],['hf','HF'],['tu','TUNE'],['jt','JIT'],['dg','DGL']].forEach(([k,n])=>{if(v[k]>0)o.push(`[${n}=${v[k]}]`)});
+ const x=$('fkv').value.trim();if(x)o.push(x);return o.length?o.join(' ')+' ':''}
+function vtok(n,m){let c=n.vc,r=n.vr;if(!(c>0)&&VO.av>0&&n.t1-n.t0>=.5){c=VO.av;r=5.5}
+ return c>0?`v${(hz(m)*(2**(c/1200)-1)).toFixed(1)} w${r}`:VO.vd>0?`v${VO.vd} w${VO.vr}`:'v0'}
+// reverb (Schroeder) + loudness for preview and WAV
+function finish(x,sr){let y=x;
+ if(VO.rv>0){const L=x.length+Math.round(sr*.9),w=new Float32Array(L);
+  for(const d0 of[.0297,.0371,.0411,.0437]){const d=Math.round(d0*sr),b=new Float32Array(d);let p=0;for(let i=0;i<L;i++){const o=b[p];b[p]=(i<x.length?x[i]:0)+o*.82;p=(p+1)%d;w[i]+=o*.06}}
+  for(const d0 of[.005,.0017]){const d=Math.round(d0*sr),b=new Float32Array(d);let p=0;for(let i=0;i<L;i++){const o=b[p],v=w[i]+.7*o;b[p]=v;w[i]=o-.7*v;p=(p+1)%d}}
+  y=new Float32Array(L);for(let i=0;i<L;i++)y[i]=(i<x.length?x[i]*(1-VO.rv*.4):0)+w[i]*VO.rv*3}
+ let pk=0;for(let i=0;i<y.length;i++)pk=Math.max(pk,Math.abs(y[i]));const g=pk>0?Math.min(4,.9*VO.vol/pk):1,z=new Float32Array(y.length);
+ for(let i=0;i<y.length;i++)z[i]=Math.max(-1,Math.min(1,y[i]*g));return z}
+
+</script>
+<script type="module">
+
+    const $ = (id) => document.getElementById(id);
+    const PHONE_CODES = new Set([
+      'IY','IH','EH','AE','AA','AO','AH','UH','UW','ER','AY','AW','EY','OW','OY',
+      'W','Y','R','L','M','N','NG','F','TH','S','SH','V','DH','Z','ZH','HH',
+      'P','B','T','D','K','G','CH','JH','I','E','A','O','U','DX'
+    ]);
+    const PHONE_REFERENCE = [
+      ['IY','see'],['IH','sit'],['EH','set'],['AE','cat'],['AA','spa'],['AO','law'],['AH','but'],['UH','book'],['UW','boot'],['ER','bird'],
+      ['AY','bite'],['AW','now'],['EY','say'],['OW','go'],['OY','boy'],['W','way'],['Y','yes'],['R','red'],['L','let'],['M','me'],
+      ['N','no'],['NG','sing'],['F','fee'],['TH','thin'],['S','see'],['SH','she'],['V','vee'],['DH','this'],['Z','zoo'],['ZH','vision'],
+      ['HH','he'],['P','pea'],['B','bee'],['T','tea'],['D','dee'],['K','key'],['G','go'],['CH','cheese'],['JH','judge'],
+      ['I','iru'],['E','eki'],['A','aru'],['O','oni'],['U','unagi'],['DX','kokoro']
+    ];
+
+    // Extra words that are often missing from general-purpose dictionaries.
+    // These use the same ARPABET-style codes as Klattsch's English bank.
+    const BUILTIN_WORDS = new Map(Object.entries({
+      'roblox': ['R','OW','B','L','AA','K','S'],
+      'robux': ['R','OW','B','AH','K','S'],
+      'minecraft': ['M','AY','N','K','R','AE','F','T'],
+      'fortnite': ['F','AO','R','T','N','AY','T'],
+      'tiktok': ['T','IH','K','T','AA','K'],
+      'youtube': ['Y','UW','T','UW','B'],
+      'chatgpt': ['CH','AE','T','JH','IY','P','IY','T','IY'],
+      'klattsch': ['K','L','AE','CH'],
+      'luau': ['L','UW','AH','UW'],
+      'obby': ['AA','B','IY'],
+      'noob': ['N','UW','B'],
+      'bruh': ['B','R','AH'],
+      'bro': ['B','R','OW'],
+      'rizz': ['R','IH','Z'],
+      'rizzler': ['R','IH','Z','L','ER'],
+      'skibidi': ['S','K','IH','B','IH','D','IY'],
+      'gyatt': ['JH','AE','T'],
+      'sigma': ['S','IH','G','M','AH'],
+      'sus': ['S','AH','S'],
+      'yeet': ['Y','IY','T'],
+      'delulu': ['D','IH','L','UW','L','UW'],
+      'goated': ['G','OW','T','IH','D'],
+      'pog': ['P','AA','G'],
+      'poggers': ['P','AA','G','ER','Z'],
+      'oof': ['UW','F'],
+      'sheesh': ['SH','IY','SH'],
+      'finna': ['F','IH','N','AH'],
+      'gonna': ['G','AA','N','AH'],
+      'wanna': ['W','AA','N','AH'],
+      'gotta': ['G','AA','T','AH'],
+      'tryna': ['T','R','AY','N','AH'],
+      'lemme': ['L','EH','M','IY'],
+      'gimme': ['G','IH','M','IY'],
+      'yall': ['Y','AO','L'],
+      "y'all": ['Y','AO','L'],
+      "ain't": ['EY','N','T'],
+      'fanum': ['F','AE','N','AH','M'],
+      'mewing': ['M','Y','UW','IH','NG'],
+      'bruv': ['B','R','AH','V'],
+      'yuh': ['Y','AH'],
+      'nah': ['N','AA'],
+      'ye': ['Y','IY'],
+      'nocap': ['N','OW','K','AE','P'],
+      'aura': ['AO','R','AH'],
+      'brodie': ['B','R','OW','D','IY'],
+      'bestie': ['B','EH','S','T','IY'],
+      'yap': ['Y','AE','P'],
+      'yapping': ['Y','AE','P','IH','NG'],
+      'yapper': ['Y','AE','P','ER'],
+      'unc': ['AH','NG','K'],
+      'robloxian': ['R','OW','B','L','AA','K','S','IY','AH','N'],
+      'blox': ['B','L','AA','K','S'],
+      'bloxburg': ['B','L','AA','K','S','B','ER','G'],
+      'brookhaven': ['B','R','UH','K','HH','AE','V','AH','N']
+    }));
+
+    const DEFAULT_SHORTFORMS = `# Common texting and chat abbreviations
+# Edit these entries, one shortform = spoken words, then click Save shortforms.
+btw = by the way
+ty = thank you
+tysm = thank you so much
+thx = thanks
+thnx = thanks
+tnx = thanks
+pls = please
+plz = please
+np = no problem
+yw = you're welcome
+lol = laughing out loud
+lmao = laughing my ass off
+lmfao = laughing my fucking ass off
+rofl = rolling on the floor laughing
+lmk = let me know
+brb = be right back
+bbl = be back later
+bbs = be back soon
+bb = bye bye
+gtg = got to go
+g2g = got to go
+ttyl = talk to you later
+cya = see you
+cu = see you
+omw = on my way
+afK = away from keyboard
+irl = in real life
+rn = right now
+atm = at the moment
+asap = as soon as possible
+wyd = what are you doing
+wya = where you at
+wbu = what about you
+hbu = how about you
+wym = what do you mean
+wdym = what do you mean
+idk = i don't know
+idc = i don't care
+ikk = i know
+ikr = i know right
+ily = i love you
+ilysm = i love you so much
+ily2 = i love you too
+luv = love
+u = you
+ur = your
+r = are
+bc = because
+cuz = because
+coz = because
+tho = though
+thru = through
+msg = message
+dm = direct message
+pm = private message
+hmu = hit me up
+fyi = for your information
+bday = birthday
+ppl = people
+prob = probably
+prolly = probably
+def = definitely
+tba = to be announced
+tbc = to be confirmed
+idgaf = i don't give a fuck
+fwiw = for what it's worth
+afaik = as far as i know
+imho = in my humble opinion
+imo = in my opinion
+tbh = to be honest
+tbf = to be fair
+ngl = not gonna lie
+fr = for real
+frfr = for real for real
+smh = shaking my head
+facepalm = face palm
+wtf = what the fuck
+wth = what the heck
+omg = oh my gosh
+omfg = oh my fucking god
+ffs = for fuck's sake
+stfu = shut the fuck up
+sh = same here
+jk = just kidding
+nvm = never mind
+nvmd = never mind
+dw = don't worry
+mb = my bad
+sry = sorry
+srry = sorry
+gg = good game
+gl = good luck
+glhf = good luck have fun
+hf = have fun
+wp = well played
+gj = good job
+ez = easy
+op = overpowered
+npc = non player character
+rbxm = are bee ex em
+rbxl = are bee ex ell
+rbx = are bee ex
+gui = gee you eye
+ui = you eye
+api = ay pee eye
+ugc = you gee see
+fps = frames per second
+pov = point of view
+fyp = for you page
+tldr = too long didn't read
+yolo = you only live once
+fomo = fear of missing out
+bff = best friends forever
+bf = boyfriend
+gf = girlfriend
+gm = good morning
+gn = good night
+hbd = happy birthday
+b4 = before
+l8r = later
+gr8 = great
+2day = today
+2moro = tomorrow
+2nite = tonight
+4u = for you
+4ever = forever
+m8 = mate
+w8 = wait
+ne1 = anyone
+sum1 = someone
+any1 = anyone
+every1 = everyone
+`.replace(/^\s+/, '');
+
+    let englishPronounce = null;
+    let kanaToPhonemes = null;
+    let romajiToPhonemes = null;
+    let customWords = new Map();
+    let shortforms = new Map();
+    let debounceTimer = null;
+
+    function setEngineState(message, state = 'loading') {
+      $('engineStatus').textContent = message;
+      $('engineDot').className = 'dot' + (state === 'ready' ? ' ready' : state === 'error' ? ' error' : '');
+    }
+
+    async function loadEngine() {
+      try {
+        // Pin the package version so a future upstream update cannot silently break this tool.
+        const [english, japanese] = await Promise.all([
+          import('https://esm.sh/klattsch@0.8.0/pronounce?bundle'),
+          import('https://esm.sh/klattsch@0.8.0/kana?bundle')
+        ]);
+        englishPronounce = english.pronounce;
+        kanaToPhonemes = japanese.kanaToPhonemes;
+        romajiToPhonemes = japanese.romajiToPhonemes;
+        if (typeof englishPronounce !== 'function' || typeof kanaToPhonemes !== 'function' || typeof romajiToPhonemes !== 'function') {
+          throw new Error('The pronunciation modules loaded, but an expected export was missing.');
+        }
+        setEngineState('Pronunciation engine ready · English dictionary + Japanese kana / romaji', 'ready');
+        convertText();
+      } catch (error) {
+        console.error(error);
+        setEngineState('Could not load the Klattsch pronunciation modules. Check your internet connection, then reload this file.', 'error');
+        $('feedback').className = 'feedback error';
+        $('feedback').textContent = 'The built-in dictionary needs an internet connection the first time it loads. Your custom pronunciations can still be saved, but automatic conversion will be unavailable until the modules load.';
+      }
+    }
+
+    function readCustomDictionary(raw = $('customText').value) {
+      const map = new Map();
+      const errors = [];
+      raw.split(/\r?\n/).forEach((line, index) => {
+        const trimmed = line.trim();
+        if (!trimmed || trimmed.startsWith('#')) return;
+        const match = trimmed.match(/^([^=]+?)\s*=\s*(.+)$/);
+        if (!match) {
+          errors.push(`Line ${index + 1}: expected word = PHONEMES`);
+          return;
+        }
+        const word = match[1].trim().toLowerCase().replace(/[’]/g, "'");
+        const phones = match[2].trim().toUpperCase().split(/\s+/).filter(Boolean);
+        const invalid = phones.filter(phone => !PHONE_CODES.has(phone.replace(/!$/, '')));
+        if (!word || !phones.length || invalid.length) {
+          errors.push(`Line ${index + 1}: invalid phoneme code${invalid.length ? ` (${invalid.join(', ')})` : ''}`);
+          return;
+        }
+        map.set(word, phones);
+      });
+      return { map, errors };
+    }
+
+    function loadSavedCustom() {
+      try {
+        const saved = localStorage.getItem('klattsch-text-phonemes-custom-v1');
+        if (saved) $('customText').value = saved;
+        customWords = readCustomDictionary().map;
+      } catch (error) {
+        console.warn('Could not access local storage:', error);
+      }
+    }
+
+    function readShortforms(raw = $('shortformText').value) {
+      const map = new Map();
+      const errors = [];
+      raw.split(/\r?\n/).forEach((line, index) => {
+        const trimmed = line.trim();
+        if (!trimmed || trimmed.startsWith('#')) return;
+        const match = trimmed.match(/^([a-z0-9]+(?:['’][a-z0-9]+)?)\s*=\s*(.+)$/i);
+        if (!match) {
+          errors.push(`Line ${index + 1}: expected shortform = spoken words`);
+          return;
+        }
+        const key = match[1].toLowerCase().replace(/[’]/g, "'");
+        const expansion = match[2].trim().replace(/[’]/g, "'");
+        if (!/^[a-z0-9]+(?:[''][a-z0-9]+)?(?:\s+[a-z0-9]+(?:[''][a-z0-9]+)?)*$/i.test(expansion)) {
+          errors.push(`Line ${index + 1}: use plain words in the expansion`);
+          return;
+        }
+        map.set(key, expansion);
+      });
+      return { map, errors };
+    }
+
+    function loadSavedShortforms() {
+      try {
+        const saved = localStorage.getItem('klattsch-text-phonemes-shortforms-v1');
+        $('shortformText').value = saved || DEFAULT_SHORTFORMS;
+      } catch (error) {
+        $('shortformText').value = DEFAULT_SHORTFORMS;
+      }
+      shortforms = readShortforms().map;
+    }
+
+    function showFeedback(message, type = '') {
+      $('feedback').className = 'feedback' + (type ? ` ${type}` : '');
+      $('feedback').textContent = message;
+    }
+
+    function mapPunctuationToPause(mark) {
+      if (! $('pauseToggle').checked) return '';
+      if (mark.includes(',')) return ',';
+      if (/[;:]/.test(mark)) return ';';
+      if (/[.!?…]/.test(mark)) return '.';
+      return '';
+    }
+
+    function phonemeObjectsToTokens(items, useStress) {
+      if (!items) return [];
+      const codes = items.map(item => typeof item === 'string' ? item : item.code).filter(Boolean);
+      const result = [];
+      for (let i = 0; i < codes.length; i++) {
+        const code = String(codes[i]).toUpperCase();
+        // Klattsch's Japanese converter uses '_' as a geminate marker.
+        // The list supplied for this tool has no '_' phoneme, so double the next consonant.
+        if (code === '_') {
+          const next = codes[i + 1] ? String(codes[i + 1]).toUpperCase() : '';
+          if (next && !'AEIOU'.includes(next)) result.push(next);
+          continue;
+        }
+        if (!PHONE_CODES.has(code)) continue;
+        const stressed = useStress && typeof items[i] === 'object' && items[i].stressed === true;
+        result.push(code + (stressed ? '!' : ''));
+      }
+      return result;
+    }
+
+    function getEnglishTokens(word, useStress, expansionDepth = 0) {
+      const normalized = word.toLowerCase().replace(/[’]/g, "'");
+      if (customWords.has(normalized)) return [...customWords.get(normalized)];
+
+      // Expand chat abbreviations into actual spoken words before dictionary lookup.
+      // A depth guard prevents accidental loops if a user creates circular aliases.
+      if (shortforms.has(normalized) && expansionDepth < 4) {
+        const words = shortforms.get(normalized).match(/[a-z0-9]+(?:'[a-z0-9]+)?/gi) || [];
+        const expanded = words.map(part => getEnglishTokens(part, useStress, expansionDepth + 1));
+        if (expanded.length && expanded.every(Boolean)) return expanded.flat();
+      }
+
+      if (BUILTIN_WORDS.has(normalized)) return [...BUILTIN_WORDS.get(normalized)];
+
+      const direct = englishPronounce ? englishPronounce(normalized) : null;
+      if (direct) return phonemeObjectsToTokens(direct, useStress);
+
+      // If a hyphenated compound is not a dictionary entry, try its parts.
+      if (normalized.includes('-')) {
+        const parts = normalized.split('-').filter(Boolean);
+        const converted = parts.map(part => getEnglishTokens(part, useStress, expansionDepth + 1));
+        if (converted.length && converted.every(Boolean)) return converted.flat();
+      }
+      return null;
+    }
+
+    function getEnglishGroups(word, useStress, expansionDepth = 0) {
+      const normalized = word.toLowerCase().replace(/[’]/g, "'");
+      if (customWords.has(normalized)) return [[...customWords.get(normalized)]];
+
+      if (shortforms.has(normalized) && expansionDepth < 4) {
+        const words = shortforms.get(normalized).match(/[a-z0-9]+(?:'[a-z0-9]+)?/gi) || [];
+        const expandedGroups = words.map(part => getEnglishGroups(part, useStress, expansionDepth + 1));
+        if (expandedGroups.length && expandedGroups.every(Boolean)) return expandedGroups.flat();
+        return null;
+      }
+
+      const tokens = getEnglishTokens(normalized, useStress, expansionDepth);
+      return tokens && tokens.length ? [tokens] : null;
+    }
+
+    function splitPunctuation(text) {
+      return text.split(/([,.!?;:…]+)/).filter(part => part !== '');
+    }
+
+    function convertEnglish(text) {
+      const pieces = text.match(/[A-Za-z0-9]+(?:['’][A-Za-z0-9]+)*(?:-[A-Za-z0-9]+(?:['’][A-Za-z0-9]+)*)*|[,.!?;:…]+/g) || [];
+      const groups = [];
+      const missing = [];
+      let wordCount = 0;
+      let foundCount = 0;
+      for (const piece of pieces) {
+        if (/^[,.!?;:…]+$/.test(piece)) {
+          const pause = mapPunctuationToPause(piece);
+          if (pause && groups.length) groups[groups.length - 1].push(pause);
+          continue;
+        }
+        if (/^\d+$/.test(piece)) continue;
+        wordCount++;
+        const wordGroups = getEnglishGroups(piece, $('stressToggle').checked);
+        if (wordGroups && wordGroups.length) {
+          groups.push(...wordGroups);
+          foundCount++;
+        } else {
+          missing.push(piece);
+        }
+      }
+      return { groups, missing: [...new Set(missing.map(w => w.toLowerCase()))], wordCount, found: foundCount };
+    }
+
+    function convertJapanese(text, kind) {
+      const groups = [];
+      const pieces = splitPunctuation(text);
+      let recognized = 0;
+      for (const piece of pieces) {
+        if (/^[,.!?;:…]+$/.test(piece)) {
+          const pause = mapPunctuationToPause(piece);
+          if (pause && groups.length) groups[groups.length - 1].push(pause);
+          continue;
+        }
+        const words = piece.trim().split(/\s+/).filter(Boolean);
+        for (const word of words) {
+          const phones = kind === 'kana' ? kanaToPhonemes?.(word) : romajiToPhonemes?.(word);
+          const tokens = phonemeObjectsToTokens(phones, false);
+          if (tokens.length) {
+            groups.push(tokens);
+            recognized++;
+          }
+        }
+      }
+      return { groups, wordCount: recognized, found: recognized, missing: [] };
+    }
+
+    function renderGroups(groups) {
+      const separator = $('lineToggle').checked ? '\n' : ' ';
+      return groups.map(group => group.join(' ')).filter(Boolean).join(separator);
+    }
+
+    function convertText() {
+      $('charCount').textContent = `${$('sourceText').value.length} characters`;
+      const text = $('sourceText').value.trim();
+      if (!text) {
+        $('outputText').value = '';
+        $('wordStat').textContent = '0';
+        $('phoneStat').textContent = '0';
+        $('missStat').textContent = '0';
+        showFeedback('Enter text to begin.');
+        return;
+      }
+      if (!englishPronounce || !kanaToPhonemes || !romajiToPhonemes) {
+        showFeedback('The pronunciation engine has not loaded yet. Check the status above.', 'error');
+        return;
+      }
+
+      let mode = $('modeSelect').value;
+      if (mode === 'auto') mode = /[\u3040-\u30ff]/.test(text) ? 'kana' : 'english';
+      let result;
+      if (mode === 'english') {
+        result = convertEnglish(text);
+      } else {
+        result = convertJapanese(text, mode);
+      }
+
+      let output = renderGroups(result.groups);
+      const isJapanese = mode === 'kana' || mode === 'romaji';
+      $('jpBankRow').style.display = isJapanese ? 'block' : 'none';
+      if (isJapanese && output) {
+        const bank = $('jpBankSelect').value;
+        output = `[bank=${bank}]\n${output}\n[bank]`;
+      }
+      $('outputText').value = output;
+      $('wordStat').textContent = String(result.found ?? result.wordCount ?? 0);
+      $('phoneStat').textContent = String(output.trim() ? output.trim().split(/\s+/).filter(token => /^[A-Z]+!?$/.test(token)).length : 0);
+      $('missStat').textContent = String(result.missing?.length || 0);
+
+      if (mode === 'english' && result.missing?.length) {
+        showFeedback(`Still not recognized: ${result.missing.join(', ')}. Add a shortform expansion or custom pronunciation in the panels on the left.`, 'warn');
+      } else if (mode !== 'english' && /[^\u3040-\u30ff\s,.!?;:…ー]/.test(text) && mode === 'kana') {
+        showFeedback('Converted the kana characters. Kanji and other non-kana characters are skipped by the Japanese kana converter.', 'warn');
+      } else if (!output) {
+        showFeedback('No supported words or phonemes were found in that input.', 'warn');
+      } else {
+        showFeedback(`${result.found ?? result.wordCount} ${mode === 'english' ? 'word(s), including chat shortforms' : 'Japanese chunk(s)'} converted. Output is ready to paste into Klattsch.`, 'good');
+      }
+    }
+
+    function renderReference() {
+      $('phonemeGrid').innerHTML = '';
+      for (const [code, example] of PHONE_REFERENCE) {
+        const chip = document.createElement('div');
+        chip.className = 'phone-chip';
+        const name = document.createElement('b');
+        const word = document.createElement('span');
+        name.textContent = code;
+        word.textContent = example;
+        chip.append(name, word);
+        $('phonemeGrid').append(chip);
+      }
+    }
+
+    async function copyOutput() {
+      const value = $('outputText').value;
+      if (!value.trim()) {
+        showFeedback('There is no output to copy yet.', 'warn');
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(value);
+        showFeedback('Copied the phoneme sequence to your clipboard.', 'good');
+      } catch (error) {
+        $('outputText').focus();
+        $('outputText').select();
+        const copied = document.execCommand('copy');
+        showFeedback(copied ? 'Copied the phoneme sequence to your clipboard.' : 'Clipboard access was blocked. Select the output and copy it manually.', copied ? 'good' : 'warn');
+      }
+    }
+
+    function downloadOutput() {
+      const value = $('outputText').value;
+      if (!value.trim()) {
+        showFeedback('There is no output to save yet.', 'warn');
+        return;
+      }
+      const blob = new Blob([value + '\n'], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'klattsch-phonemes.txt';
+      document.body.append(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      showFeedback('Saved klattsch-phonemes.txt.', 'good');
+    }
+
+    $('convertBtn').addEventListener('click', convertText);
+    $('copyBtn').addEventListener('click', copyOutput);
+    $('downloadBtn').addEventListener('click', downloadOutput);
+    $('clearBtn').addEventListener('click', () => {
+      $('sourceText').value = '';
+      $('outputText').value = '';
+      $('charCount').textContent = '0 characters';
+      $('wordStat').textContent = '0';
+      $('phoneStat').textContent = '0';
+      $('missStat').textContent = '0';
+      $('sourceText').focus();
+      showFeedback('Cleared. Ready for a new phrase.');
+    });
+    $('sourceText').addEventListener('input', () => {
+      $('charCount').textContent = `${$('sourceText').value.length} characters`;
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(convertText, 280);
+    });
+    $('modeSelect').addEventListener('change', convertText);
+    $('jpBankSelect').addEventListener('change', convertText);
+    ['stressToggle', 'lineToggle', 'pauseToggle'].forEach(id => $(id).addEventListener('change', convertText));
+    $('sourceText').addEventListener('keydown', event => {
+      if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') convertText();
+    });
+
+    document.querySelectorAll('[data-example]').forEach(button => {
+      button.addEventListener('click', () => {
+        $('sourceText').value = button.dataset.example;
+        $('modeSelect').value = button.dataset.mode;
+        $('charCount').textContent = `${$('sourceText').value.length} characters`;
+        convertText();
+      });
+    });
+
+    $('saveCustomBtn').addEventListener('click', () => {
+      const { map, errors } = readCustomDictionary();
+      if (errors.length) {
+        showFeedback(errors.join(' · '), 'error');
+        return;
+      }
+      customWords = map;
+      try { localStorage.setItem('klattsch-text-phonemes-custom-v1', $('customText').value); } catch (error) { console.warn(error); }
+      showFeedback(`Saved ${customWords.size} custom pronunciation(s).`, 'good');
+      convertText();
+    });
+    $('clearCustomBtn').addEventListener('click', () => {
+      $('customText').value = '';
+      customWords.clear();
+      try { localStorage.removeItem('klattsch-text-phonemes-custom-v1'); } catch (error) { console.warn(error); }
+      showFeedback('Custom pronunciations cleared.', 'good');
+      convertText();
+    });
+
+    $('saveShortformsBtn').addEventListener('click', () => {
+      const { map, errors } = readShortforms();
+      if (errors.length) {
+        showFeedback(errors.join(' · '), 'error');
+        return;
+      }
+      shortforms = map;
+      try { localStorage.setItem('klattsch-text-phonemes-shortforms-v1', $('shortformText').value); } catch (error) { console.warn(error); }
+      showFeedback(`Saved ${shortforms.size} texting shortform(s).`, 'good');
+      convertText();
+    });
+    $('resetShortformsBtn').addEventListener('click', () => {
+      $('shortformText').value = DEFAULT_SHORTFORMS;
+      shortforms = readShortforms().map;
+      try { localStorage.removeItem('klattsch-text-phonemes-shortforms-v1'); } catch (error) { console.warn(error); }
+      showFeedback(`Restored ${shortforms.size} built-in texting shortform(s).`, 'good');
+      convertText();
+    });
+
+    renderReference();
+    loadSavedCustom();
+    loadSavedShortforms();
+    loadEngine();
+  
+</script>
+<script>
+(() => {
+  const tabs = [...document.querySelectorAll('[data-tool-tab]')];
+  const panes = [...document.querySelectorAll('.tool-pane')];
+  for (const tab of tabs) {
+    tab.addEventListener('click', () => {
+      const target = tab.dataset.toolTab;
+      for (const pane of panes) pane.hidden = pane.id !== target;
+      for (const other of tabs) other.setAttribute('aria-selected', String(other === tab));
+      if (target === 'singerTool') window.dispatchEvent(new Event('resize'));
+    });
+  }
+})();
+</script>
+</body>
+</html>
